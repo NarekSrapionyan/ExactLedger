@@ -5,12 +5,14 @@ struct OverviewView: View {
     @State private var viewModel: OverviewViewModel
     @State private var showsAccount = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let refreshRevision: Int
     let session: AuthSession
     let signOut: () -> Void
     let showAllSettlements: (() -> Void)?
 
-    init(session: AuthSession, repository: any OverviewRepositoryProviding, signOut: @escaping () -> Void,
+    init(refreshRevision: Int = 0, session: AuthSession, repository: any OverviewRepositoryProviding, signOut: @escaping () -> Void,
          showAllSettlements: (() -> Void)? = nil) {
+        self.refreshRevision = refreshRevision
         self.session = session
         self.signOut = signOut
         self.showAllSettlements = showAllSettlements
@@ -76,7 +78,7 @@ struct OverviewView: View {
                 }
             }
             .refreshable { await viewModel.load() }
-            .task(id: viewModel.currency) { await viewModel.load() }
+            .task(id: viewModel.currency.rawValue + String(refreshRevision)) { await viewModel.load() }
             .sheet(isPresented: $showsAccount) {
                 AuthenticatedSessionView(session: session) { showsAccount = false; signOut() }
             }

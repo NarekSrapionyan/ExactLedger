@@ -10,7 +10,7 @@ enum ReportKind: String, CaseIterable, Identifiable, Sendable {
     case accountBalances = "account-balances", payoutInstructions = "payout-instructions"
 }
 
-struct ReportFilter: Decodable, Sendable {
+struct ReportFilter: Codable, Equatable, Sendable {
     let currency: String?
     let partyId: UUID?
     let from: String?

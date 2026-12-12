@@ -23,6 +23,17 @@ final class APIService {
         _ path: String, method: HTTPMethod = .get, body: Data? = nil,
         authenticated: Bool = true, accessToken: String? = nil, queryItems: [URLQueryItem] = []
     ) async throws -> Response {
+        let response = try await rawRequest(path, method: method, body: body, authenticated: authenticated,
+                                            accessToken: accessToken, queryItems: queryItems)
+        if response.status == 204, let empty = EmptyAPIResponse() as? Response { return empty }
+        do { return try Self.decoder().decode(Response.self, from: response.data) }
+        catch { throw APIError.invalidResponse }
+    }
+
+    func rawRequest(_ path: String, method: HTTPMethod = .get, body: Data? = nil,
+                    authenticated: Bool = true, accessToken: String? = nil, queryItems: [URLQueryItem] = [],
+                    accept: String = "application/json", contentType: String = "application/json",
+                    idempotencyKey: String? = nil) async throws -> APIDataResponse {
         var token = accessToken
         if authenticated && token == nil {
             guard let credential, credential.expiresAt > Date() else {
@@ -39,10 +50,11 @@ final class APIService {
         var request = URLRequest(url: url)
         request.httpMethod = method.rawValue
         request.httpBody = body
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        if body != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
+        request.setValue(accept, forHTTPHeaderField: "Accept")
+        if body != nil { request.setValue(contentType, forHTTPHeaderField: "Content-Type") }
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
 
+        if let idempotencyKey { request.setValue(idempotencyKey, forHTTPHeaderField: "Idempotency-Key") }
         let response = await session.request(request).serializingData().response
         if Task.isCancelled || response.error?.isExplicitlyCancelledError == true { throw CancellationError() }
         guard let http = response.response else { throw APIError.transport }
@@ -54,9 +66,11 @@ final class APIService {
             throw APIError.rejected(status: http.statusCode, problem: problem,
                                     retryAfter: http.value(forHTTPHeaderField: "Retry-After"))
         }
+        if http.statusCode == 204 { return APIDataResponse(data: Data(), status: 204, contentType: nil, sha256: nil) }
         guard response.error == nil, let data = response.data else { throw APIError.transport }
-        do { return try Self.decoder().decode(Response.self, from: data) }
-        catch { throw APIError.invalidResponse }
+        return APIDataResponse(data: data, status: http.statusCode,
+                               contentType: http.value(forHTTPHeaderField: "Content-Type"),
+                               sha256: http.value(forHTTPHeaderField: "X-Content-SHA256") ?? http.value(forHTTPHeaderField: "ETag")?.trimmingCharacters(in: CharacterSet(charactersIn: "\"")))
     }
 
     static func decoder() -> JSONDecoder {
@@ -74,4 +88,11 @@ final class APIService {
         }
         return decoder
     }
+}
+
+struct APIDataResponse {
+    let data: Data
+    let status: Int
+    let contentType: String?
+    let sha256: String?
 }

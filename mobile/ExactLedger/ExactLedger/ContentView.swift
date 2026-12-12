@@ -3,8 +3,12 @@ import SwiftUI
 struct ContentView: View {
     @Environment(\.ledgerTheme) private var theme
     @Bindable var viewModel: AuthViewModel
+    let configurationRepository: any ConfigurationRepositoryProviding
+    let clearingRepository: any ClearingRepositoryProviding
+    let reportExportRepository: any ReportExportRepositoryProviding
     let overviewRepository: any OverviewRepositoryProviding
     let settlementsRepository: any SettlementsRepositoryProviding
+    let settlementDetailRepository: any SettlementDetailRepositoryProviding
     let escrowRepository: any EscrowRepositoryProviding
     let reportsRepository: any ReportsRepositoryProviding
     let statementsRepository: any StatementsRepositoryProviding
@@ -28,8 +32,8 @@ struct ContentView: View {
             case .signedOut:
                 SignInView(viewModel: viewModel)
             case let .signedIn(session):
-                MainTabView(session: session, overviewRepository: overviewRepository,
-                            settlementsRepository: settlementsRepository, escrowRepository: escrowRepository, reportsRepository: reportsRepository, statementsRepository: statementsRepository, signOut: viewModel.signOut)
+                MainTabView(session: session, clearingRepository: clearingRepository, reportExportRepository: reportExportRepository, configurationRepository: configurationRepository, overviewRepository: overviewRepository,
+                            settlementsRepository: settlementsRepository, settlementDetailRepository: settlementDetailRepository, escrowRepository: escrowRepository, reportsRepository: reportsRepository, statementsRepository: statementsRepository, signOut: viewModel.signOut)
                     .id(session.user.id + session.expiresAt.description)
             }
         }

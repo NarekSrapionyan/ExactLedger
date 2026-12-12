@@ -7,8 +7,8 @@ import SwiftUI
         WindowGroup {
             switch container {
             case let .success(container):
-                ContentView(viewModel: container.authViewModel, overviewRepository: container.overviewRepository,
-                            settlementsRepository: container.settlementsRepository, escrowRepository: container.escrowRepository, reportsRepository: container.reportsRepository, statementsRepository: container.statementsRepository)
+                ContentView(viewModel: container.authViewModel, configurationRepository: container.configurationRepository, clearingRepository: container.clearingRepository, reportExportRepository: container.reportExportRepository, overviewRepository: container.overviewRepository,
+                            settlementsRepository: container.settlementsRepository, settlementDetailRepository: container.settlementDetailRepository, escrowRepository: container.escrowRepository, reportsRepository: container.reportsRepository, statementsRepository: container.statementsRepository)
                     .modifier(LedgerAppearance())
             case let .failure(error):
                 ContentUnavailableView(L10n.unableToStart, systemImage: "gearshape",
@@ -17,3 +17,5 @@ import SwiftUI
         }
     }
 }
+
+

@@ -9,7 +9,7 @@ enum LedgerCurrency: String, Codable, CaseIterable, Identifiable, Sendable {
 }
 
 /// Canonical API money. Aggregate values are not limited to Int64 or Decimal precision.
-struct MoneyAmount: Decodable, Equatable, Sendable {
+struct MoneyAmount: Codable, Equatable, Sendable {
     let amount: String
     let currency: LedgerCurrency
 

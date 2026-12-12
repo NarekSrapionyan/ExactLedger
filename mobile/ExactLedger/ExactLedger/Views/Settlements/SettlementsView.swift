@@ -3,9 +3,13 @@ import SwiftUI
 struct SettlementsView: View {
     @Environment(\.ledgerTheme) private var theme
     @State private var viewModel: SettlementsViewModel
+    private let user: AuthenticatedUser
+    private let detailRepository: any SettlementDetailRepositoryProviding
     private let access: OverviewAccess
 
-    init(user: AuthenticatedUser, repository: any SettlementsRepositoryProviding) {
+    init(user: AuthenticatedUser, repository: any SettlementsRepositoryProviding, detailRepository: any SettlementDetailRepositoryProviding) {
+        self.user = user
+        self.detailRepository = detailRepository
         access = OverviewAccess(user: user)
         _viewModel = State(initialValue: SettlementsViewModel(repository: repository))
     }
@@ -36,7 +40,7 @@ struct SettlementsView: View {
                         }
                         ForEach(viewModel.visibleItems) { item in
                             NavigationLink {
-                                SettlementSummaryView(item: item)
+                                SettlementSummaryView(item: item, user: user, repository: detailRepository)
                             } label: {
                                 SettlementListRow(item: item)
                             }

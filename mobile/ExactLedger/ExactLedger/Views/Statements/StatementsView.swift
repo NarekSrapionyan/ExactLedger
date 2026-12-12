@@ -2,8 +2,12 @@ import SwiftUI
 
 struct StatementsView: View {
     @Environment(\.ledgerTheme) private var theme
+    let refreshRevision: Int
+    let user: AuthenticatedUser
+    let exportRepository: any ReportExportRepositoryProviding
     @State private var viewModel: StatementsViewModel
-    init(user: AuthenticatedUser, repository: any StatementsRepositoryProviding) {
+    init(refreshRevision: Int = 0, exportRepository: any ReportExportRepositoryProviding, user: AuthenticatedUser, repository: any StatementsRepositoryProviding) {
+        self.refreshRevision = refreshRevision; self.user = user; self.exportRepository = exportRepository
         _viewModel = State(initialValue: StatementsViewModel(partyId: user.partyId, repository: repository))
     }
     var body: some View {
@@ -72,7 +76,14 @@ struct StatementsView: View {
             }
             .background(theme.background).foregroundStyle(theme.ink)
             .navigationTitle(L10n.statements)
-            .task(id: viewModel.selection) { await viewModel.reload() }
+            .task(id: viewModel.selection + String(refreshRevision)) { await viewModel.reload() }
+            .toolbar {
+                if !FinancialExportKind.allowed(for: user).isEmpty {
+                    NavigationLink { ReportExportView(user: user, repository: exportRepository) } label: {
+                        Label(L10n.clearingReportExports, systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
             .refreshable { await viewModel.reload() }
         }
     }

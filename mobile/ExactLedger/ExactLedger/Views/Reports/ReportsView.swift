@@ -2,8 +2,12 @@ import SwiftUI
 
 struct ReportsView: View {
     @Environment(\.ledgerTheme) private var theme
+    let refreshRevision: Int
+    let user: AuthenticatedUser
+    let exportRepository: any ReportExportRepositoryProviding
     @State private var viewModel: ReportsViewModel
-    init(repository: any ReportsRepositoryProviding) {
+    init(refreshRevision: Int = 0, user: AuthenticatedUser, exportRepository: any ReportExportRepositoryProviding, repository: any ReportsRepositoryProviding) {
+        self.refreshRevision = refreshRevision; self.user = user; self.exportRepository = exportRepository
         _viewModel = State(initialValue: ReportsViewModel(repository: repository))
     }
 
@@ -59,7 +63,14 @@ struct ReportsView: View {
             }
             .background(theme.background).foregroundStyle(theme.ink)
             .navigationTitle(L10n.reports)
-            .task(id: viewModel.selection) { await viewModel.reload() }
+            .task(id: viewModel.selection + String(refreshRevision)) { await viewModel.reload() }
+            .toolbar {
+                if !FinancialExportKind.allowed(for: user).isEmpty {
+                    NavigationLink { ReportExportView(user: user, repository: exportRepository) } label: {
+                        Label(L10n.clearingReportExports, systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
             .refreshable { await viewModel.reload() }
         }
     }
