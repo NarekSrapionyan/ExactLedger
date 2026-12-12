@@ -9,7 +9,6 @@ artifacts
 publish
 tests
 docs
-src/el.Mobile
 .env
 .env.*
 secrets
