@@ -57,7 +57,7 @@ record count. It backs up the full dataset with pg_dump, restores into a second
 database owned by the migration role, then verifies 10,000 settlements, 10,001
 journals, one report artifact and zero trial-balance difference.
 
-Reproduce with `python scripts/Measure-Delivery.py` from the repository root. It
+Reproduce with `python scripts/Measure-Delivery.py` from the `backend/` directory. It
 explicitly disables both background timers to keep the measured fixture under
 manual control; normal Compose startup enables them. It
 requires Docker Compose and Python standard library only. The reference fixture

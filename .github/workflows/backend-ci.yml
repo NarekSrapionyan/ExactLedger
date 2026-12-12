@@ -19,6 +19,9 @@ jobs:
     name: Build and test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
     strategy:
       fail-fast: false
       matrix:
@@ -35,9 +38,9 @@ jobs:
       - name: Install pinned SDK
         uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
-          global-json-file: global.json
+          global-json-file: backend/global.json
           cache: true
-          cache-dependency-path: '**/packages.lock.json'
+          cache-dependency-path: 'backend/**/packages.lock.json'
 
       - name: Restore locked dependencies
         run: dotnet restore ExactLedger.sln --locked-mode
@@ -64,7 +67,7 @@ jobs:
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: backend-test-results-${{ matrix.os }}
-          path: artifacts/test-results/
+          path: backend/artifacts/test-results/
           if-no-files-found: warn
           retention-days: 14
 
@@ -75,6 +78,9 @@ jobs:
     name: Compose smoke (ubuntu-latest)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5

@@ -3,7 +3,7 @@
 Task: BE-007.4 — Local Docker Compose Environment.
 
 Use Docker Desktop with Linux containers (or Docker Engine on Linux) and Docker
-Compose v2 or newer. Run commands from the repository root. The full Docker mode
+Compose v2 or newer. Run commands from the `backend/` directory. The full Docker mode
 does not require a locally installed .NET SDK.
 
 ## First setup

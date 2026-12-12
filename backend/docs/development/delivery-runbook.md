@@ -1,6 +1,6 @@
 # Backend delivery runbook
 
-Use synthetic data only. Run from the repository root. This covers backend
+Use synthetic data only. Run from the `backend/` directory. This covers backend
 acceptance; Swift screens/device accessibility remain part of the mobile work.
 
 ## Clean startup and seed

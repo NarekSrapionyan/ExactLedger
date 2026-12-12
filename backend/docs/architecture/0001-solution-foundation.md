@@ -39,7 +39,7 @@ CI covers pull requests into `development` and release validation into `main`. B
 
 ## Local development
 
-Install the SDK pinned in `global.json`, then run from the repository root:
+Install the SDK pinned in `global.json`, then run from the `backend/` directory:
 
 ```sh
 dotnet restore ExactLedger.sln --locked-mode
