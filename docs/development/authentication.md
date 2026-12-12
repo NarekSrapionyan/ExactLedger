@@ -5,6 +5,13 @@ NFR-SEC-01/02 (provided as `ExactLedger_PRP.pdf`).
 
 ## Startup and local identities
 
+Security baseline: `Microsoft.Extensions.Identity.Core` and the deployed ASP.NET
+Core runtime must be version 10.0.16 or later in the .NET 10 line. This patches
+[CVE-2026-136581](https://github.com/advisories/GHSA-47j5-f64q-w7xc) and
+[CVE-2026-133289](https://github.com/advisories/GHSA-fq9x-gv3c-8fxr).
+The Docker runtime is pinned accordingly. For host execution, install the patched
+ASP.NET Core runtime separately; the pinned SDK alone does not supply this patch.
+
 Follow [local Docker setup](local-docker.md). Set separate database passwords,
 `SEED_PASSWORD` (16–256 characters) and `JWT_SIGNING_KEY` in your ignored `.env`.
 Generate the signing key from at least 32 random bytes, encoded as base64:
