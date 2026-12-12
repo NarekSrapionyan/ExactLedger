@@ -2,7 +2,7 @@
 # The runtime images are pinned to the latest .NET 10 servicing release (not the
 # SDK's older 10.0.7 runtime) so builds are reproducible and include security
 # fixes. Bump RUNTIME_VERSION with each .NET servicing release.
-ARG RUNTIME_VERSION=10.0.15
+ARG RUNTIME_VERSION=10.0.16
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0.203 AS build
 WORKDIR /source
