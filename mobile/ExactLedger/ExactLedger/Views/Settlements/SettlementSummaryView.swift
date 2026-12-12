@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Fetches the authoritative detail payload; list fields are used only to identify the request.
 struct SettlementSummaryView: View {
     @Environment(\.ledgerTheme) private var theme
     @State private var viewModel: SettlementDetailViewModel
@@ -34,8 +33,10 @@ struct SettlementSummaryView: View {
 
     @ViewBuilder private func fullDetails(_ full: FullSettlementDetail) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(L10n.grossSettlement).font(theme.headline)
-            Text(full.input.gross.formatted).font(.largeTitle.bold()).monospacedDigit().foregroundStyle(theme.accent)
+            VStack(alignment: .leading, spacing: 12) {
+                Text(L10n.grossSettlement).font(theme.headline)
+                Text(full.input.gross.formatted).font(.largeTitle.bold()).monospacedDigit().foregroundStyle(theme.accent)
+            }.accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
             DetailField(label: L10n.tradeReference, value: full.input.tradeId)
             DetailField(label: L10n.settlementID, value: full.id.uuidString)
             DetailField(label: L10n.client, value: full.clientId)
@@ -45,7 +46,7 @@ struct SettlementSummaryView: View {
             DetailField(label: L10n.corporateCode, value: full.input.corporateCode)
         }.ledgerCard()
         VStack(alignment: .leading, spacing: 16) {
-            Text(L10n.allocations).font(theme.headline)
+            Text(L10n.allocations).font(theme.headline).accessibilityAddTraits(.isHeader)
             Text(L10n.allocationBreakdownExplanation).font(.caption).foregroundStyle(theme.secondary)
             ForEach(viewModel.allocationGroups) { group in
                 VStack(alignment: .leading, spacing: 10) {
@@ -75,7 +76,7 @@ struct SettlementSummaryView: View {
             Text(L10n.rateUnitsExplanation).font(.caption)
         }.ledgerCard()
         VStack(alignment: .leading, spacing: 12) {
-            Text(L10n.storedVerification).font(theme.headline)
+            Text(L10n.storedVerification).font(theme.headline).accessibilityAddTraits(.isHeader)
             DetailField(label: L10n.journalEntryID, value: full.journalEntryId.uuidString)
             DetailField(label: L10n.resultHash, value: full.resultHash)
             Text(L10n.storedHashExplanation).font(.caption).foregroundStyle(theme.secondary)
@@ -83,7 +84,7 @@ struct SettlementSummaryView: View {
     }
     private func ownDetails(_ own: PayeeSettlementDetail) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(L10n.yourSettlement).font(theme.headline)
+            Text(L10n.yourSettlement).font(theme.headline).accessibilityAddTraits(.isHeader)
             DetailField(label: L10n.settlementID, value: own.id.uuidString)
             DetailField(label: L10n.currency, value: own.currency.rawValue)
             Text(L10n.onlyTheAllocationsReturnedForYourAccountAreShown).font(.subheadline).foregroundStyle(theme.secondary)
@@ -98,10 +99,14 @@ struct DetailField: View {
     @Environment(\.ledgerTheme) private var theme
     let label: String
     let value: String
+    var isHeader = false
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.caption).foregroundStyle(theme.secondary)
             Text(value).font(.body.monospacedDigit()).textSelection(.enabled)
-        }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isHeader ? .isHeader : [])
     }
 }

@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Account sheet opened from Overview.
 struct AuthenticatedSessionView: View {
     @Environment(\.ledgerTheme) private var theme
     @Environment(\.dismiss) private var dismiss

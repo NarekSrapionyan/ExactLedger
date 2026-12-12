@@ -45,6 +45,16 @@ struct ClearingBatch: Decodable, Identifiable {
     var reserved: MoneyAmount { state == .confirmed ? .zero(currency) : total }
     var paid: MoneyAmount { confirmation?.total ?? .zero(currency) }
 }
+extension APIError {
+    var isDefinitiveRejection: Bool {
+        guard case .rejected(let status, _, _) = self else { return false }
+        return (400...499).contains(status) && status != 408 && status != 429
+    }
+}
+struct PreparedClearing {
+    let batch: ClearingBatch
+    let created: Bool
+}
 struct PrepareClearingRequest: Codable, Equatable {
     let businessDate: String
     let currency: LedgerCurrency
@@ -63,6 +73,30 @@ struct CSVArtifact: Identifiable, Sendable {
         self.filename = filename; data = response.data; sha256 = hash
     }
 }
+enum ClearingDemoError: LocalizedError {
+    case statementNotAlterable
+    var errorDescription: String? { L10n.clearingMismatchDemoUnavailable }
+}
+extension CSVArtifact {
+    func mismatchedForDemo() throws -> CSVArtifact {
+        guard let text = String(data: data, encoding: .utf8) else { throw ClearingDemoError.statementNotAlterable }
+        let newline = text.contains("\r\n") ? "\r\n" : "\n"
+        var lines = text.components(separatedBy: newline)
+        guard let header = lines.first?.components(separatedBy: ","),
+              let amountIndex = header.firstIndex(where: { $0.trimmingCharacters(in: .whitespaces).lowercased() == "amount" }),
+              let row = lines.indices.dropFirst().first(where: { !lines[$0].isEmpty }) else { throw ClearingDemoError.statementNotAlterable }
+        var fields = lines[row].components(separatedBy: ",")
+        guard fields.count == header.count, let digit = fields[amountIndex].last?.wholeNumberValue else {
+            throw ClearingDemoError.statementNotAlterable
+        }
+        fields[amountIndex] = String(fields[amountIndex].dropLast()) + String((digit + 1) % 10)
+        lines[row] = fields.joined(separator: ",")
+        let altered = Data(lines.joined(separator: newline).utf8)
+        let hash = SHA256.hash(data: altered).map { String(format: "%02x", $0) }.joined()
+        return try CSVArtifact(filename: "MISMATCH-DEMO-" + filename,
+                               response: APIDataResponse(data: altered, status: 200, contentType: "text/csv", sha256: hash))
+    }
+}
 func clearingErrorMessage(_ error: Error) -> String {
     guard case APIError.rejected(_, let problem, _) = error else { return error.localizedDescription }
     let text: String
@@ -72,6 +106,7 @@ func clearingErrorMessage(_ error: Error) -> String {
     case "STATEMENT_INVALID": text = L10n.clearingInvalidStatement
     case "BATCH_NOT_EXPORTED": text = L10n.clearingNotExported
     case "UNCONFIRMED_BATCH_EXISTS": text = L10n.clearingUnconfirmedExists
+    case "LEDGER_BUSY": text = L10n.clearingLedgerBusy
     case "INVALID_BUSINESS_DATE": text = L10n.clearingInvalidDate
     case "EXPORT_KEY_CONFLICT", "IDEMPOTENCY_CONFLICT", "IDEMPOTENCY_KEY_REUSED": text = L10n.clearingExportConflict
     default: text = configurationErrorMessage(error)

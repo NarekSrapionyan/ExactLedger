@@ -26,7 +26,9 @@ struct ClearingView: View {
                     if viewModel.loaded && viewModel.batches.isEmpty { Text(L10n.clearingNoBatches) }
                     ForEach(viewModel.batches) { batch in
                         NavigationLink {
-                            ClearingDetailView(id: batch.id, access: viewModel.access, repository: viewModel.repository, balancesChanged: balancesChanged)
+                            ClearingDetailView(id: batch.id, access: viewModel.access, repository: viewModel.repository, balancesChanged: balancesChanged) {
+                                Task { await viewModel.load() }
+                            }
                         } label: {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text(batch.businessDate + " · " + batch.currency.rawValue).font(.headline)
@@ -52,8 +54,10 @@ struct ClearingDetailView: View {
     @Environment(\.ledgerTheme) private var theme
     @State private var viewModel: ClearingDetailViewModel
     @State private var confirmDialog = false
-    init(id: UUID, access: ClearingAccess, repository: any ClearingRepositoryProviding, balancesChanged: @escaping () -> Void) {
-        _viewModel = State(initialValue: ClearingDetailViewModel(id: id, access: access, repository: repository, balancesChanged: balancesChanged))
+    @State private var mismatchDialog = false
+    init(id: UUID, access: ClearingAccess, repository: any ClearingRepositoryProviding, balancesChanged: @escaping () -> Void, batchChanged: @escaping () -> Void) {
+        _viewModel = State(initialValue: ClearingDetailViewModel(id: id, access: access, repository: repository,
+                                                                 balancesChanged: balancesChanged, batchChanged: batchChanged))
     }
     var body: some View {
         List {
@@ -66,6 +70,7 @@ struct ClearingDetailView: View {
                     LabeledContent(L10n.clearingReservations, value: batch.reserved.formatted)
                     LabeledContent(L10n.clearingPayments, value: batch.paid.formatted)
                     LabeledContent(L10n.clearingEntries, value: String(batch.entryCount))
+                    LabeledContent(L10n.clearingInstructionCount, value: String(batch.instructions.count))
                     LabeledContent(L10n.clearingCutSequence, value: String(batch.cutSequence))
                     LabeledContent(L10n.clearingCut, value: batch.cutAtUtc.formatted())
                     Text(L10n.clearingExportOnly).font(.caption)
@@ -100,13 +105,20 @@ struct ClearingDetailView: View {
                         }
                         if viewModel.confirmationPending { Text(L10n.clearingPending).font(.caption) }
                     }
+                    if viewModel.statement != nil {
+                        Section(L10n.clearingMismatchDemo) {
+                            Text(L10n.clearingMismatchDemoHelp).font(.caption)
+                            Button(L10n.clearingMismatchDemoSubmit, role: .destructive) { mismatchDialog = true }
+                                .disabled(viewModel.isBusy || viewModel.confirmationPending)
+                                .accessibilityIdentifier("clearing.mismatchDemo")
+                        }
+                    }
                 }
                 Section(L10n.clearingInstructions) {
                     ForEach(batch.instructions) { instruction in
                         VStack(alignment: .leading, spacing: 6) {
                             Text(instruction.reference).font(.headline)
                             Text(instruction.partyId.uuidString).font(.caption).textSelection(.enabled)
-                            LabeledContent(L10n.amount, value: instruction.amount.formatted)
                             LabeledContent(batch.state == .confirmed ? L10n.clearingPayments : L10n.clearingReservations, value: instruction.amount.formatted)
                         }
                     }
@@ -124,5 +136,9 @@ struct ClearingDetailView: View {
             Button(L10n.clearingConfirm) { Task { await viewModel.confirm() } }
             Button(L10n.adminCancel, role: .cancel) { }
         } message: { Text(L10n.clearingConfirmExplanation) }
+        .confirmationDialog(L10n.clearingMismatchDemoQuestion, isPresented: $mismatchDialog, titleVisibility: .visible) {
+            Button(L10n.clearingMismatchDemoSubmit, role: .destructive) { Task { await viewModel.submitMismatchDemo() } }
+            Button(L10n.adminCancel, role: .cancel) { }
+        } message: { Text(L10n.clearingMismatchDemoHelp) }
     }
 }

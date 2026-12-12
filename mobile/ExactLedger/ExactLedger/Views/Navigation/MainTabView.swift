@@ -47,7 +47,8 @@ struct MainTabView: View {
     private func content(_ tab: MainTab) -> some View {
         switch tab {
         case .overview:
-            OverviewView(refreshRevision: balanceRevision, session: session, repository: overviewRepository, signOut: signOut) {
+            OverviewView(refreshRevision: balanceRevision, session: session, repository: overviewRepository,
+                         detailRepository: settlementDetailRepository, signOut: signOut) {
                 viewModel.selection = .settlements
             }
         case .settlements:

@@ -9,10 +9,13 @@ struct OverviewView: View {
     let session: AuthSession
     let signOut: () -> Void
     let showAllSettlements: (() -> Void)?
+    let detailRepository: (any SettlementDetailRepositoryProviding)?
 
-    init(refreshRevision: Int = 0, session: AuthSession, repository: any OverviewRepositoryProviding, signOut: @escaping () -> Void,
+    init(refreshRevision: Int = 0, session: AuthSession, repository: any OverviewRepositoryProviding,
+         detailRepository: (any SettlementDetailRepositoryProviding)? = nil, signOut: @escaping () -> Void,
          showAllSettlements: (() -> Void)? = nil) {
         self.refreshRevision = refreshRevision
+        self.detailRepository = detailRepository
         self.session = session
         self.signOut = signOut
         self.showAllSettlements = showAllSettlements
@@ -127,7 +130,7 @@ struct OverviewView: View {
                 VStack(spacing: 0) {
                     ForEach(Array(snapshot.settlements.enumerated()), id: \.element.id) { index, item in
                         if index > 0 { Divider().padding(.vertical, 16) }
-                        SettlementSummaryRow(item: item)
+                        SettlementSummaryRow(item: item, user: session.user, detailRepository: detailRepository)
                     }
                 }.overviewCard()
                 if snapshot.hasMoreSettlements {
@@ -146,6 +149,8 @@ struct OverviewView: View {
 private struct SettlementSummaryRow: View {
     @Environment(\.ledgerTheme) private var theme
     let item: SettlementListItem
+    let user: AuthenticatedUser
+    let detailRepository: (any SettlementDetailRepositoryProviding)?
     var body: some View {
         DisclosureGroup {
             VStack(alignment: .leading, spacing: 12) {
@@ -160,6 +165,15 @@ private struct SettlementSummaryRow: View {
                             Text(allocation.amount.formatted).font(.body.monospacedDigit())
                         }
                     }
+                }
+                if let detailRepository {
+                    NavigationLink {
+                        SettlementSummaryView(item: item, user: user, repository: detailRepository)
+                    } label: {
+                        Label(L10n.settlementDetails, systemImage: "doc.text.magnifyingglass")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .accessibilityIdentifier("overview.settlementDetails")
                 }
             }.padding(.top, 12)
         } label: {

@@ -12,7 +12,7 @@ struct SettlementConfigurationView: View {
             DetailField(label: L10n.roundingPolicyVersion, value: String(snapshot.roundingPolicyVersion))
             DetailField(label: L10n.calculationPolicyVersion, value: String(snapshot.calculationPolicyVersion))
             DisclosureGroup(L10n.feeProfile) { profile }
-            Text(L10n.regionalRules).font(theme.headline)
+            Text(L10n.regionalRules).font(theme.headline).accessibilityAddTraits(.isHeader)
             if snapshot.rules.isEmpty { Text(L10n.noStoredRegionalRules).font(.subheadline) }
             ForEach(snapshot.rules) { rule in
                 DisclosureGroup(rule.content.deductionTypeCode) { ruleDetails(rule) }

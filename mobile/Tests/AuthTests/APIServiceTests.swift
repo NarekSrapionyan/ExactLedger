@@ -86,6 +86,15 @@ struct APIServiceTests {
         #expect(try await api.prepareClearing(PrepareClearingRequest(businessDate: "2026-12-12", currency: .kwd)) == nil)
     }
 
+    @Test func clearingPreparationReportsNewAndExistingBatches() async throws {
+        for status in [201, 200] {
+            let api = try service { _ in (status, try ClearingFixture.data(.prepared)) }
+            api.credential = StoredCredential(accessToken: "active", expiresAt: .distantFuture)
+            let prepared = try #require(try await api.prepareClearing(PrepareClearingRequest(businessDate: "2026-12-12", currency: .usd)))
+            #expect(prepared.created == (status == 201) && prepared.batch.id == ClearingFixture.id)
+        }
+    }
+
     @Test func reportExportSendsStableKeyAndDownloadsSameOriginArtifact() async throws {
         let id = ClearingFixture.id, key = UUID().uuidString
         let api = try service { request in
@@ -223,6 +232,28 @@ struct APIServiceTests {
                 guard case .own = detail, case .own = trace else { Issue.record("Expected restricted response"); continue }
             } else {
                 guard case .full = detail, case .full = trace else { Issue.record("Expected full response"); continue }
+            }
+        }
+    }
+
+    @Test func deniedSettlementDetailAndTraceSurfaceStatusAndOnlyUnauthorizedLocksSession() async throws {
+        for status in [401, 403, 404] {
+            for trace in [false, true] {
+                let api = try service { request in
+                    #expect(request.url?.path == "/v1/settlements/10000000-0000-0000-0000-000000000001" + (trace ? "/trace" : ""))
+                    return (status, Data(#"{"code":"DENIED"}"#.utf8))
+                }
+                api.credential = StoredCredential(accessToken: "active", expiresAt: .distantFuture)
+                var invalidations = 0
+                api.onUnauthorized = { invalidations += 1 }
+                do {
+                    _ = trace ? try await api.settlementTrace(id: SettlementDetailFixture.id)
+                              : try await api.settlementDetail(id: SettlementDetailFixture.id)
+                    Issue.record("Expected \(status) rejection")
+                } catch APIError.rejected(let received, _, _) {
+                    #expect(received == status)
+                }
+                #expect(invalidations == (status == 401 ? 1 : 0))
             }
         }
     }

@@ -16,7 +16,6 @@ extension MockAPIService: StatementsAPIProviding {
         var rows: [[String: String]] = []
         let formatter = ISO8601DateFormatter()
         let zero = MoneyAmount.zero(currency).amount
-        // An illustrative activity history, independent of the balance fixtures.
         if scenario != .empty {
             let amount = currency == .usd ? "10.25" : currency == .jpy ? "600" : "1.025"
             for index in 0..<24 {

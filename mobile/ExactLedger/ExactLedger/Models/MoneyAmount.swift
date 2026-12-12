@@ -28,7 +28,6 @@ struct MoneyAmount: Codable, Equatable, Sendable {
     }
 
     static func zero(_ currency: LedgerCurrency) -> MoneyAmount {
-        // Built from the supported currency's fixed precision, never from user input.
         try! MoneyAmount(amount: currency.precision == 0 ? "0" : "0." + String(repeating: "0", count: currency.precision), currency: currency)
     }
 

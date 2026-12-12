@@ -17,7 +17,7 @@ struct SettlementTraceView: View {
                         if own.trace.isEmpty { Text(L10n.noTraceSteps) }
                         ForEach(Array(own.trace.enumerated()), id: \.offset) { _, row in
                             VStack(alignment: .leading, spacing: 10) {
-                                DetailField(label: L10n.step, value: row.step)
+                                DetailField(label: L10n.step, value: row.step, isHeader: true)
                                 DetailField(label: L10n.result, value: row.result.formatted)
                             }.ledgerCard()
                         }
@@ -26,7 +26,7 @@ struct SettlementTraceView: View {
                         if full.trace.isEmpty { Text(L10n.noTraceSteps) }
                         ForEach(Array(full.trace.enumerated()), id: \.offset) { _, row in
                             VStack(alignment: .leading, spacing: 10) {
-                                DetailField(label: L10n.step, value: row.step)
+                                DetailField(label: L10n.step, value: row.step, isHeader: true)
                                 DetailField(label: L10n.calculationBase, value: row.base.formatted)
                                 DetailField(label: L10n.result, value: row.result.formatted)
                                 if let party = row.partyId { DetailField(label: L10n.beneficiaryID, value: party.uuidString) }
@@ -39,7 +39,7 @@ struct SettlementTraceView: View {
                                 if let value = row.quotient { DetailField(label: L10n.quotient, value: value) }
                                 if let value = row.remainder { DetailField(label: L10n.remainder, value: value) }
                                 if let order = row.tieBreakOrder {
-                                    Text(L10n.tieBreakOrder).font(theme.headline)
+                                    Text(L10n.tieBreakOrder).font(theme.headline).accessibilityAddTraits(.isHeader)
                                     ForEach(Array(order.enumerated()), id: \.offset) { index, line in
                                         LabeledContent(String(index + 1), value: line).textSelection(.enabled)
                                     }

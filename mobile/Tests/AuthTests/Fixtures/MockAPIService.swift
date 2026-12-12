@@ -5,7 +5,6 @@ enum MockScenario {
     case populated, empty, overviewErrorOnce, settlementsErrorOnce, settlementsPageErrorOnce, escrowErrorOnce, escrowReleaseErrorOnce, reportsErrorOnce, statementsErrorOnce
 }
 
-/// Local implementation of the same API contracts. Real repositories still map/paginate the DTOs.
 @MainActor
 final class MockAPIService: AuthAPIProviding, ReportsAPIProviding, SettlementsAPIProviding {
     var escrowReceipts: [UUID: EscrowRelease] = [:]

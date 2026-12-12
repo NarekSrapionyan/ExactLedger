@@ -35,7 +35,6 @@ final class MainNavigationViewModel {
     init(user: AuthenticatedUser) {
         let roles = Set(user.roles)
         let access = OverviewAccess(user: user)
-        // Match the simplified Payee navigation only when it is their sole role.
         if roles == ["Payee"] {
             tabs = [.overview, .settlements, .escrow, .statements]
         } else {

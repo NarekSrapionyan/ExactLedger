@@ -46,7 +46,6 @@ import Foundation
         case .profile: return .profile(try await apiService.saveProfile(draft.profileContent(), id: id))
         }
     }
-    /// Server publication repeats these checks atomically, including any concurrent edits.
     static func checkInterval(_ draft: ConfigurationDraft, versions: [ConfigurationVersion]) throws {
         try draft.check()
         let published = versions.filter { $0.kind == draft.kind && $0.published }

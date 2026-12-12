@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Lightweight native illustration; no remote image request or dependency at runtime.
 struct HolidayWelcome: View {
     @Environment(\.ledgerTheme) private var theme
     var body: some View {

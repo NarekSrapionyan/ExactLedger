@@ -1,6 +1,5 @@
 import Foundation
 
-/// Mobile presentation data assembled from existing report/settlement responses.
 struct OverviewSummary: Sendable {
     let available: MoneyAmount
     let payable: MoneyAmount

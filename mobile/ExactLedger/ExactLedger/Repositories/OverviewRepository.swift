@@ -47,7 +47,6 @@ final class OverviewRepository: OverviewRepositoryProviding {
             offset += page.rows.count
         } while offset < (expectedCount ?? 0)
 
-        // Report totals cover the full filtered dataset even when requesting only one row.
         let payout = try await apiService.report(.payoutInstructions, currency: currency, offset: 0, limit: 1)
         try validate(payout, kind: .payoutInstructions, currency: currency, offset: 0)
         guard payout.totals.count <= 1, payout.totals.allSatisfy({ $0.currency == currency }) else { throw APIError.invalidResponse }

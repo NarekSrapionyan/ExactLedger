@@ -71,7 +71,6 @@ final class SettlementsViewModel {
             let page = try await repository.load(currency: requestedFilter.currency, offset: items.count, limit: pageSize)
             try Task.checkCancellation()
             guard generation == attempt, requestedFilter == filter else { return }
-            // A changing live page must not silently duplicate rows or skip the retry offset.
             guard Set(items.map(\.id)).isDisjoint(with: page.items.map(\.id)) else { throw APIError.invalidResponse }
             items += page.items
             hasMore = page.hasMore

@@ -44,7 +44,7 @@ Only these existing read endpoints supply Overview:
 
 Finance/Auditor can request global balances; Payee queries are scoped by the server to their identity. Administrator alone does not grant finance access. The mobile permission checks only adapt the UI and skip disallowed requests; backend authorization remains authoritative. Combined-role settlement visibility is separate from balance visibility.
 
-Overview includes loading, error/retry, empty settlements, pull-to-refresh, and currency-change race handling. Recent settlement rows expand to show returned IDs and allocations. “View all settlements” selects the Settlements tab. No unsupported totals, merchant names, attention counts, or clearing statuses are invented. Overview, Reports, and Statements reload their balances after a clearing batch is prepared or confirmed.
+Overview includes loading, error/retry, empty settlements, pull-to-refresh, and currency-change race handling. Recent settlement rows expand to show returned IDs and allocations, with a link to the same settlement detail screen used by the Settlements list. “View all settlements” selects the Settlements tab. No unsupported totals, merchant names, attention counts, or clearing statuses are invented. Overview, Reports, and Statements reload their balances after a clearing batch is prepared or confirmed.
 
 ## Settlements and bottom navigation
 
@@ -58,14 +58,14 @@ Search filters **loaded records** by trade reference, settlement UUID, client ID
 
 ## Settlement detail and trace
 
-Tapping a settlement opens its stored detail through `SettlementDetailViewModel` → `SettlementDetailRepository` → `APIService+SettlementDetails`, which calls `GET /v1/settlements/{id}` and, on request, `GET /v1/settlements/{id}/trace`.
+Tapping a settlement in the Settlements list, or "Settlement details" in an expanded Overview row, opens its stored detail through `SettlementDetailViewModel` → `SettlementDetailRepository` → `APIService+SettlementDetails`, which calls `GET /v1/settlements/{id}` and, on request, `GET /v1/settlements/{id}/trace`.
 
 The backend returns two distinct payloads, decoded into separate types so restricted responses can never gain full-settlement fields:
 
 - **Full detail** (FinanceOperator, Auditor, ConfigurationAdministrator, or an Integrator whose client ID matches): trade input, allocations grouped by line and party, the stored fee profile, rules, and accounts snapshot used at posting time, the result hash, and a step-by-step calculation trace with rates, numerators/denominators, rounding mode, weights, and remainders.
 - **Own detail** (Payee): only the payee's own allocations and their trace steps.
 
-The repository rejects responses whose ID, currency, profile/client/corporate code, currency exponent, or allocation-to-account mapping do not match the requested settlement and the signed-in role. The trace must carry the same result hash and journal entry as the loaded detail. A 404 shows a "not available to your account" message rather than a generic error. Nothing is recalculated on the device; the screens display stored server results.
+The repository rejects responses whose ID, currency, profile/client/corporate code, currency exponent, or allocation-to-account mapping do not match the requested settlement and the signed-in role. The trace must carry the same result hash and journal entry as the loaded detail. A 404 shows a "not available to your account" message rather than a generic error; 403 shows a permission message and 401 returns to sign-in, and none of them reveal the requested settlement. Loading, error, retry, and empty-trace states are shown for both detail and trace. VoiceOver reads each label with its value, and section titles and trace steps are headings for rotor navigation; text uses system styles so it scales with Dynamic Type. Nothing is recalculated on the device; the screens display stored server results.
 
 ## Escrow
 
@@ -90,14 +90,16 @@ The screen shows all-time activity, six full-statement totals, 20-entry paginati
 Clearing is available from More to FinanceOperator and Scheduler users. `ClearingViewModel` / `ClearingDetailViewModel` → `ClearingRepository` → `APIService+Clearing` drive the batch lifecycle **Prepared → Exported → Confirmed** using these endpoints:
 
 - `GET /v1/clearing-batches?offset&limit=50` and `GET /v1/clearing-batches/{id}`: list and read batches.
-- `POST /v1/clearing-batches` with a business date (UTC `yyyy-MM-dd`) and currency: prepare a batch. `204 No Content` means there is nothing to clear; an existing batch for the same date and currency is returned instead of a duplicate.
+- `POST /v1/clearing-batches` with a business date (UTC `yyyy-MM-dd`) and currency: prepare a batch. `201 Created` is a new cut, `200 OK` returns the existing batch for that date and currency (the app says so instead of reporting a new cut), and `204 No Content` means there is nothing to clear.
 - `POST /v1/clearing-batches/{id}/export` then `GET /v1/clearing-batches/{id}/export` (`text/csv`): create and download the payout instruction file.
 - `POST /v1/clearing-batches/{id}/simulate-statement`: generate a **synthetic** bank statement CSV.
 - `POST /v1/clearing-batches/{id}/confirm-simulated` with that CSV body: confirm the batch against the statement.
 
 Only FinanceOperator can generate the statement and confirm; Scheduler can prepare and export. Every batch is validated before display: instruction IDs and references are unique, amounts are non-negative and in the batch currency, totals add up, and export/confirmation metadata matches the state. Downloaded CSVs are accepted only with a `text/csv` content type, UTF-8 content, and a SHA-256 that matches the advertised hash; the screen shows the hash and offers Share and Save. Confirmation must return the same currency, total, and statement hash that was sent.
 
-Exporting or sharing a CSV does not mark a payout as paid or execute a bank transfer. A failed or uncertain confirmation keeps the exact statement bytes so a retry cannot create a second payment; a pending prepare request is likewise reused on retry. Server rejections such as statement mismatch, conflicting statement, batch not exported, unconfirmed batch already open, or invalid business date are shown with their line-level details. Preparing and confirming refresh Overview, Reports, and Statements. See [the clearing guide](../../docs/development/clearing.md) for backend behavior.
+Exporting or sharing a CSV does not mark a payout as paid or execute a bank transfer. A failed or uncertain confirmation keeps the exact statement bytes so a retry cannot create a second payment; a pending prepare request is likewise reused on retry. Server rejections such as statement mismatch, conflicting statement, batch not exported, unconfirmed batch already open, or invalid business date are shown with their line-level details. A busy ledger (`503 LEDGER_BUSY`) shows a specific "try again" message and keeps the same command for the retry.
+
+For QA, an exported batch offers a separately labelled **Mismatch demo** after the synthetic statement is generated. Behind its own confirmation, it submits a copy of the statement with one amount changed, so the server's `STATEMENT_MISMATCH` rejection can be shown; the batch is then reloaded to show nothing was paid. The original statement is kept for the real confirmation, and the demo is disabled while a real confirmation result is uncertain. Preparing and confirming refresh Overview, Reports, and Statements. See [the clearing guide](../../docs/development/clearing.md) for backend behavior.
 
 ## Report exports
 

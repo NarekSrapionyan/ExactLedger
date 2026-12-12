@@ -98,6 +98,15 @@ nonisolated enum L10n {
     static var clearingConfirmRetry: String { text("clearing.clearingConfirmRetry") }
     static var clearingPending: String { text("clearing.clearingPending") }
     static var clearingMismatch: String { text("clearing.clearingMismatch") }
+    static var clearingLedgerBusy: String { text("clearing.clearingLedgerBusy") }
+    static var clearingMismatchDemo: String { text("clearing.clearingMismatchDemo") }
+    static var clearingMismatchDemoAccepted: String { text("clearing.clearingMismatchDemoAccepted") }
+    static var clearingMismatchDemoHelp: String { text("clearing.clearingMismatchDemoHelp") }
+    static var clearingMismatchDemoQuestion: String { text("clearing.clearingMismatchDemoQuestion") }
+    static var clearingMismatchDemoRejected: String { text("clearing.clearingMismatchDemoRejected") }
+    static var clearingMismatchDemoSubmit: String { text("clearing.clearingMismatchDemoSubmit") }
+    static var clearingMismatchDemoUnavailable: String { text("clearing.clearingMismatchDemoUnavailable") }
+    static var clearingPreparedExisting: String { text("clearing.clearingPreparedExisting") }
     static var clearingStatementConflict: String { text("clearing.clearingStatementConflict") }
     static var clearingInvalidStatement: String { text("clearing.clearingInvalidStatement") }
     static var clearingNotExported: String { text("clearing.clearingNotExported") }
@@ -122,6 +131,7 @@ nonisolated enum L10n {
     static var clearingHash: String { text("clearing.clearingHash") }
     static var clearingCut: String { text("clearing.clearingCut") }
     static var clearingEntries: String { text("clearing.clearingEntries") }
+    static var clearingInstructionCount: String { text("clearing.clearingInstructionCount") }
     static var clearingInstructions: String { text("clearing.clearingInstructions") }
     static var clearingNoBatches: String { text("clearing.clearingNoBatches") }
     static var clearingUTCDate: String { text("clearing.clearingUTCDate") }

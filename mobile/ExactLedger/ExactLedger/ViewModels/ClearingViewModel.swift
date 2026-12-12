@@ -37,17 +37,17 @@ import Observation
         pending = request; isBusy = true; error = nil; message = nil
         defer { isBusy = false }
         do {
-            if let batch = try await repository.prepare(request) {
+            if let prepared = try await repository.prepare(request) {
+                let batch = prepared.batch
                 batches.removeAll { $0.id == batch.id }; batches.insert(batch, at: 0)
-                message = L10n.clearingPreparedMessage
+                message = prepared.created ? L10n.clearingPreparedMessage : L10n.clearingPreparedExisting
                 balancesChanged()
             } else { message = L10n.clearingNothingToPrepare }
             pending = nil
-            // Refresh pagination after inserting an existing or newly prepared batch.
             batches = try await repository.list(offset: 0); hasMore = batches.count == 50; loaded = true
         } catch {
             self.error = clearingErrorMessage(error)
-            if case APIError.rejected(let status, _, _) = error, status == 400 || status == 409 { pending = nil }
+            if (error as? APIError)?.isDefinitiveRejection == true { pending = nil }
         }
     }
 }
@@ -64,8 +64,9 @@ import Observation
     private(set) var message: String?
     @ObservationIgnored private let repository: any ClearingRepositoryProviding
     @ObservationIgnored private let balancesChanged: () -> Void
-    init(id: UUID, access: ClearingAccess, repository: any ClearingRepositoryProviding, balancesChanged: @escaping () -> Void) {
-        self.id = id; self.access = access; self.repository = repository; self.balancesChanged = balancesChanged
+    @ObservationIgnored private let batchChanged: () -> Void
+    init(id: UUID, access: ClearingAccess, repository: any ClearingRepositoryProviding, balancesChanged: @escaping () -> Void, batchChanged: @escaping () -> Void = {}) {
+        self.id = id; self.access = access; self.repository = repository; self.balancesChanged = balancesChanged; self.batchChanged = batchChanged
     }
     func load() async {
         guard access.canRun, !isBusy else { return }
@@ -85,9 +86,9 @@ import Observation
         isBusy = true; error = nil; message = nil
         defer { isBusy = false }
         do {
-            // Export creation is idempotent by batch ID; download retries reuse the stored artifact.
             let exported = try await repository.export(id: id)
             batch = exported
+            batchChanged()
             payout = try await repository.payout(exported)
             message = L10n.clearingExportOnly
         } catch { self.error = clearingErrorMessage(error) }
@@ -99,6 +100,24 @@ import Observation
         do { statement = try await repository.statement(id: id) }
         catch { self.error = clearingErrorMessage(error) }
     }
+    func submitMismatchDemo() async {
+        guard access.canConfirm, let batch, batch.state == .exported, let statement, !isBusy, !confirmationPending else { return }
+        isBusy = true; error = nil; message = nil
+        defer { isBusy = false }
+        do {
+            let altered = try statement.mismatchedForDemo()
+            let result = try await repository.confirm(batch, statement: altered)
+            self.batch = result
+            balancesChanged(); batchChanged()
+            error = L10n.clearingMismatchDemoAccepted
+        } catch {
+            self.error = clearingErrorMessage(error)
+            if case APIError.rejected(_, let problem, _) = error, problem?.code == "STATEMENT_MISMATCH" {
+                message = L10n.clearingMismatchDemoRejected
+                if let fresh = try? await repository.read(id: id) { self.batch = fresh }
+            }
+        }
+    }
     func confirm() async {
         guard access.canConfirm, let batch, batch.state == .exported, let statement, !isBusy else { return }
         isBusy = true; confirmationPending = true; error = nil; message = nil
@@ -107,11 +126,11 @@ import Observation
             self.batch = try await repository.confirm(batch, statement: statement)
             confirmationPending = false
             message = L10n.clearingConfirmedMessage
-            balancesChanged()
+            balancesChanged(); batchChanged()
         } catch {
             self.error = clearingErrorMessage(error)
-            if case APIError.rejected(let status, _, _) = error, status == 400 || status == 409 { confirmationPending = false }
-            // On an uncertain response retain the exact bytes. Retry cannot create a second payment.
+            // After an uncertain result keep the exact bytes: the server treats a matching retry as the same confirmation.
+            if (error as? APIError)?.isDefinitiveRejection == true { confirmationPending = false }
         }
     }
 }

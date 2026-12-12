@@ -4,7 +4,8 @@ import Testing
 
 @MainActor private final class ClearingAPIStub: ClearingAPIProviding {
     var state: ClearingState = .prepared
-    var noWork = false, failPrepare = false, loseConfirmationResponse = false, mismatch = false
+    var noWork = false, failPrepare = false, loseConfirmationResponse = false, mismatch = false, existing = false
+    var busyOnce = false, busyPrepareOnce = false, rejectAltered = false, forbidden = false
     var prepareRequests: [PrepareClearingRequest] = []
     var confirmationBodies: [Data] = []
     var exportCount = 0, simulateCount = 0
@@ -12,10 +13,11 @@ import Testing
     var confirmationGate: CheckedContinuation<Void, Never>?
     func clearingBatches(offset: Int) async throws -> [ClearingBatch] { [try ClearingFixture.batch(state)] }
     func clearingBatch(id: UUID) async throws -> ClearingBatch { try ClearingFixture.batch(state) }
-    func prepareClearing(_ value: PrepareClearingRequest) async throws -> ClearingBatch? {
+    func prepareClearing(_ value: PrepareClearingRequest) async throws -> PreparedClearing? {
         prepareRequests.append(value)
         if failPrepare { throw APIError.transport }
-        return noWork ? nil : try ClearingFixture.batch(state)
+        if busyPrepareOnce { busyPrepareOnce = false; throw ledgerBusy }
+        return noWork ? nil : PreparedClearing(batch: try ClearingFixture.batch(state), created: !existing)
     }
     func exportClearing(id: UUID) async throws -> ClearingBatch { exportCount += 1; if state == .prepared { state = .exported }; return try ClearingFixture.batch(state) }
     func downloadPayout(id: UUID) async throws -> APIDataResponse { ClearingFixture.csv(ClearingFixture.payout) }
@@ -23,6 +25,10 @@ import Testing
     func confirmClearing(id: UUID, statement: Data) async throws -> ClearingBatch {
         confirmationBodies.append(statement)
         if pauseConfirmation { await withCheckedContinuation { confirmationGate = $0 } }
+        if busyOnce { busyOnce = false; throw ledgerBusy }
+        if forbidden { throw APIError.rejected(status: 403, problem: nil, retryAfter: nil) }
+        if rejectAltered && statement != ClearingFixture.statement { mismatch = true }
+        defer { if rejectAltered { mismatch = false } }
         if mismatch { throw APIError.rejected(status: 409, problem: APIProblem(code: "STATEMENT_MISMATCH", message: nil, title: nil, correlationId: nil, details: [APIProblemDetail(code: "AmountMismatch", subject: nil, line: 2)], errors: nil), retryAfter: nil) }
         state = .confirmed
         if loseConfirmationResponse { loseConfirmationResponse = false; throw APIError.transport }
@@ -30,7 +36,90 @@ import Testing
     }
 }
 
+private let ledgerBusy = APIError.rejected(status: 503, problem: APIProblem(code: "LEDGER_BUSY", message: nil, title: nil, correlationId: nil, errors: nil), retryAfter: "1")
+
 @MainActor struct ClearingWorkflowTests {
+    @Test func preparationTellsNewBatchFromExistingBatch() async {
+        for existing in [false, true] {
+            let api = ClearingAPIStub(); api.existing = existing
+            var refreshes = 0
+            let vm = ClearingViewModel(user: SettlementDetailFixture.user(["FinanceOperator"]), repository: ClearingRepository(apiService: api)) { refreshes += 1 }
+            vm.businessDate = Date(timeIntervalSince1970: 1797033600)
+            await vm.prepare()
+            #expect(vm.error == nil && vm.batches.count == 1 && refreshes == 1)
+            #expect(vm.message == (existing ? L10n.clearingPreparedExisting : L10n.clearingPreparedMessage))
+        }
+    }
+    @Test func busyLedgerShowsSpecificMessageAndRetriesTheSameCommand() async throws {
+        let api = ClearingAPIStub(); api.state = .exported
+        let vm = ClearingDetailViewModel(id: ClearingFixture.id, access: ClearingAccess(user: SettlementDetailFixture.user(["FinanceOperator"])), repository: ClearingRepository(apiService: api), balancesChanged: {})
+        await vm.load(); await vm.generateStatement()
+        api.busyOnce = true
+        await vm.confirm()
+        #expect(vm.error?.contains(L10n.clearingLedgerBusy) == true && vm.confirmationPending && vm.batch?.state == .exported)
+        await vm.confirm()
+        #expect(api.confirmationBodies == [ClearingFixture.statement, ClearingFixture.statement] && vm.batch?.state == .confirmed)
+
+        let prepareAPI = ClearingAPIStub(); prepareAPI.busyPrepareOnce = true
+        let list = ClearingViewModel(user: SettlementDetailFixture.user(["FinanceOperator"]), repository: ClearingRepository(apiService: prepareAPI), balancesChanged: {})
+        list.businessDate = Date(timeIntervalSince1970: 1797033600)
+        await list.prepare()
+        #expect(list.error == L10n.clearingLedgerBusy && list.pending != nil)
+        await list.prepare()
+        #expect(prepareAPI.prepareRequests.count == 2 && prepareAPI.prepareRequests[0] == prepareAPI.prepareRequests[1] && list.pending == nil)
+    }
+    @Test func mismatchDemoIsSafelyRejectedAndKeepsTheRealStatement() async throws {
+        let api = ClearingAPIStub(); api.state = .exported; api.rejectAltered = true
+        var refreshes = 0
+        let vm = ClearingDetailViewModel(id: ClearingFixture.id, access: ClearingAccess(user: SettlementDetailFixture.user(["FinanceOperator"])), repository: ClearingRepository(apiService: api)) { refreshes += 1 }
+        await vm.load(); await vm.generateStatement()
+        await vm.submitMismatchDemo()
+        let sent = try #require(api.confirmationBodies.first)
+        #expect(sent != ClearingFixture.statement)
+        #expect(vm.message == L10n.clearingMismatchDemoRejected && vm.error?.contains(L10n.clearingMismatch) == true)
+        #expect(vm.batch?.state == .exported && vm.batch?.reserved.amount == "12.34" && vm.batch?.paid.amount == "0.00")
+        #expect(!vm.confirmationPending && refreshes == 0 && vm.statement?.data == ClearingFixture.statement)
+        await vm.confirm()
+        #expect(vm.batch?.state == .confirmed && api.confirmationBodies.last == ClearingFixture.statement && refreshes == 1)
+    }
+    @Test func mismatchDemoIsBlockedWhileARealConfirmationIsUncertain() async throws {
+        let api = ClearingAPIStub(); api.state = .exported; api.loseConfirmationResponse = true
+        let vm = ClearingDetailViewModel(id: ClearingFixture.id, access: ClearingAccess(user: SettlementDetailFixture.user(["FinanceOperator"])), repository: ClearingRepository(apiService: api), balancesChanged: {})
+        await vm.load(); await vm.generateStatement(); await vm.confirm()
+        #expect(vm.confirmationPending)
+        await vm.submitMismatchDemo()
+        #expect(api.confirmationBodies == [ClearingFixture.statement])
+    }
+    @Test func forbiddenConfirmationIsDefinitiveAndPaysNothing() async throws {
+        let api = ClearingAPIStub(); api.state = .exported; api.forbidden = true
+        var refreshes = 0, listReloads = 0
+        let vm = ClearingDetailViewModel(id: ClearingFixture.id, access: ClearingAccess(user: SettlementDetailFixture.user(["FinanceOperator"])), repository: ClearingRepository(apiService: api),
+                                         balancesChanged: { refreshes += 1 }, batchChanged: { listReloads += 1 })
+        await vm.load(); await vm.generateStatement(); await vm.confirm()
+        #expect(vm.error == L10n.youDoNotHavePermissionToPerformThisAction && !vm.confirmationPending)
+        #expect(vm.batch?.state == .exported && vm.batch?.paid.amount == "0.00" && refreshes == 0 && listReloads == 0)
+    }
+    @Test func exportAndConfirmationRefreshTheBatchList() async throws {
+        let api = ClearingAPIStub()
+        var listReloads = 0
+        let vm = ClearingDetailViewModel(id: ClearingFixture.id, access: ClearingAccess(user: SettlementDetailFixture.user(["FinanceOperator"])), repository: ClearingRepository(apiService: api),
+                                         balancesChanged: {}, batchChanged: { listReloads += 1 })
+        await vm.load(); await vm.exportPayout()
+        #expect(listReloads == 1)
+        await vm.generateStatement(); await vm.confirm()
+        #expect(listReloads == 2 && vm.batch?.state == .confirmed)
+    }
+    @Test func mismatchDemoChangesOnlyOneAmount() throws {
+        let original = try CSVArtifact(filename: "SYNTHETIC-statement.csv", response: ClearingFixture.csv(ClearingFixture.statement))
+        let altered = try original.mismatchedForDemo()
+        #expect(String(decoding: altered.data, as: UTF8.self) == "reference,currency,amount,source\r\nREF-1,USD,12.35,SYNTHETIC\r\n")
+        #expect(altered.sha256 == ClearingFixture.hash(altered.data) && altered.filename.hasPrefix("MISMATCH-DEMO-"))
+        #expect(original.data == ClearingFixture.statement)
+        let noAmount = Data("reference,currency\r\nREF-1,USD\r\n".utf8)
+        #expect(throws: ClearingDemoError.self) {
+            try CSVArtifact(filename: "x.csv", response: ClearingFixture.csv(noAmount)).mismatchedForDemo()
+        }
+    }
     @Test func exportingReservesButDoesNotPayAndConfirmationRefreshesBalances() async throws {
         let api = ClearingAPIStub(), user = SettlementDetailFixture.user(["FinanceOperator"])
         var refreshes = 0

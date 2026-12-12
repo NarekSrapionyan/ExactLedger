@@ -7,17 +7,19 @@ import Testing
     var traceResult: SettlementDetail
     var fails = false
     var traceFails = false
+    var failure: any Error = APIError.transport
+    var traceFailure: any Error = APIError.transport
     var detailsRequested: [UUID] = []
     var tracesRequested: [UUID] = []
     init(_ detail: SettlementDetail) { self.detail = detail; traceResult = detail }
     func settlementDetail(id: UUID) async throws -> SettlementDetail {
         detailsRequested.append(id)
-        if fails { throw APIError.transport }
+        if fails { throw failure }
         return detail
     }
     func settlementTrace(id: UUID) async throws -> SettlementDetail {
         tracesRequested.append(id)
-        if traceFails { throw APIError.transport }
+        if traceFails { throw traceFailure }
         return traceResult
     }
 }
@@ -98,6 +100,48 @@ import Testing
         api.traceResult = api.detail
         await model.loadTrace()
         #expect(model.traceDetail != nil && model.traceError == nil)
+    }
+    @Test func deniedDetailShowsAccessMessageWithoutDataAndRetryRecovers() async throws {
+        let expected: [(Int, String)] = [(401, L10n.yourSessionHasExpiredSignInAgainToContinue),
+                                         (403, L10n.youDoNotHavePermissionToPerformThisAction),
+                                         (404, L10n.settlementNotAvailable)]
+        for (status, message) in expected {
+            let api = DetailAPIStub(try SettlementDetailFixture.decode(SettlementDetailFixture.full))
+            let model = SettlementDetailViewModel(item: SettlementDetailFixture.item, user: SettlementDetailFixture.user(["FinanceOperator"]),
+                                                  repository: SettlementDetailRepository(apiService: api))
+            api.fails = true
+            api.failure = APIError.rejected(status: status, problem: nil, retryAfter: nil)
+            await model.load()
+            #expect(model.detail == nil && model.traceDetail == nil && !model.isLoading)
+            #expect(model.errorMessage == message)
+            #expect(model.errorMessage?.contains(SettlementDetailFixture.id.uuidString) == false)
+            #expect(api.tracesRequested.isEmpty)
+            api.fails = false
+            await model.load()
+            #expect(model.detail != nil && model.errorMessage == nil)
+        }
+    }
+    @Test func deniedTraceKeepsLoadedDetailAndRetryRecovers() async throws {
+        for (status, message) in [(401, L10n.yourSessionHasExpiredSignInAgainToContinue),
+                                  (403, L10n.youDoNotHavePermissionToPerformThisAction),
+                                  (404, L10n.settlementNotAvailable)] {
+            for fixture in [SettlementDetailFixture.full, SettlementDetailFixture.own] {
+                let payee = fixture == SettlementDetailFixture.own
+                let api = DetailAPIStub(try SettlementDetailFixture.decode(fixture))
+                let model = SettlementDetailViewModel(item: SettlementDetailFixture.item,
+                                                      user: SettlementDetailFixture.user([payee ? "Payee" : "Auditor"]),
+                                                      repository: SettlementDetailRepository(apiService: api))
+                await model.load()
+                api.traceFails = true
+                api.traceFailure = APIError.rejected(status: status, problem: nil, retryAfter: nil)
+                await model.loadTrace()
+                #expect(model.detail != nil && model.traceDetail == nil && !model.isLoadingTrace)
+                #expect(model.traceError == message)
+                api.traceFails = false
+                await model.loadTrace()
+                #expect(model.traceDetail != nil && model.traceError == nil)
+            }
+        }
     }
     @Test func malformedFullShapeDoesNotFallBackToPayee() throws {
         var object = try #require(JSONSerialization.jsonObject(with: SettlementDetailFixture.full) as? [String: Any])

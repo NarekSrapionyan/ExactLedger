@@ -18,7 +18,6 @@ final class APIService {
         self.session = session ?? Session(configuration: settings, redirectHandler: Redirector(behavior: .doNotFollow))
     }
 
-    /// Shared transport. Feature extensions describe endpoints; repositories own workflows.
     func request<Response: Decodable>(
         _ path: String, method: HTTPMethod = .get, body: Data? = nil,
         authenticated: Bool = true, accessToken: String? = nil, queryItems: [URLQueryItem] = []

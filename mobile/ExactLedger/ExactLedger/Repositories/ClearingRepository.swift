@@ -3,7 +3,7 @@ import Foundation
 @MainActor protocol ClearingRepositoryProviding {
     func list(offset: Int) async throws -> [ClearingBatch]
     func read(id: UUID) async throws -> ClearingBatch
-    func prepare(_ request: PrepareClearingRequest) async throws -> ClearingBatch?
+    func prepare(_ request: PrepareClearingRequest) async throws -> PreparedClearing?
     func export(id: UUID) async throws -> ClearingBatch
     func payout(_ batch: ClearingBatch) async throws -> CSVArtifact
     func statement(id: UUID) async throws -> CSVArtifact
@@ -14,10 +14,11 @@ import Foundation
     init(apiService: any ClearingAPIProviding) { self.apiService = apiService }
     func list(offset: Int) async throws -> [ClearingBatch] { try await apiService.clearingBatches(offset: offset).map { try validate($0) } }
     func read(id: UUID) async throws -> ClearingBatch { try validate(try await apiService.clearingBatch(id: id), id: id) }
-    func prepare(_ request: PrepareClearingRequest) async throws -> ClearingBatch? {
-        guard let batch = try await apiService.prepareClearing(request) else { return nil }
+    func prepare(_ request: PrepareClearingRequest) async throws -> PreparedClearing? {
+        guard let prepared = try await apiService.prepareClearing(request) else { return nil }
+        let batch = prepared.batch
         guard batch.businessDate == request.businessDate, batch.currency == request.currency else { throw APIError.invalidResponse }
-        return try validate(batch)
+        return PreparedClearing(batch: try validate(batch), created: prepared.created)
     }
     func export(id: UUID) async throws -> ClearingBatch {
         let batch = try validate(try await apiService.exportClearing(id: id), id: id)
