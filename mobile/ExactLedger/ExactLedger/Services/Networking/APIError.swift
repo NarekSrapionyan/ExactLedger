@@ -10,27 +10,27 @@ enum APIError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .configuration:
-            return "The API address is not configured. Contact your administrator."
+            return L10n.theAPIAddressIsNotConfiguredContactYourAdministrator
         case .transport:
-            return "Unable to connect. Check your connection and try again."
+            return L10n.unableToConnectCheckYourConnectionAndTryAgain
         case .invalidResponse:
-            return "The server returned an unexpected response. Please try again."
+            return L10n.theServerReturnedAnUnexpectedResponsePleaseTryAgain
         case .sessionExpired:
-            return "Your session has expired. Sign in again to continue."
+            return L10n.yourSessionHasExpiredSignInAgainToContinue
         case let .rejected(status, problem, _):
             if problem?.code == "INVALID_CREDENTIALS" {
-                return "The username or password is incorrect. Please try again."
+                return L10n.theUsernameOrPasswordIsIncorrectPleaseTryAgain
             }
             switch status {
             case 400:
                 if problem?.errors?["username"] != nil || problem?.errors?["password"] != nil {
-                    return "Check your username and password and try again."
+                    return L10n.checkYourUsernameAndPasswordAndTryAgain
                 }
-                return "The request could not be processed. Please try again or contact your administrator."
-            case 401: return "Your session has expired. Sign in again to continue."
-            case 403: return "You do not have permission to perform this action."
-            case 429: return "Too many sign-in attempts. Please wait a minute before trying again."
-            default: return "The service is temporarily unavailable. Please try again."
+                return L10n.theRequestCouldNotBeProcessedPleaseTryAgainOrContactYourAdministrator
+            case 401: return L10n.yourSessionHasExpiredSignInAgainToContinue
+            case 403: return L10n.youDoNotHavePermissionToPerformThisAction
+            case 429: return L10n.tooManySignInAttemptsPleaseWaitAMinuteBeforeTryingAgain
+            default: return L10n.theServiceIsTemporarilyUnavailablePleaseTryAgain
             }
         }
     }

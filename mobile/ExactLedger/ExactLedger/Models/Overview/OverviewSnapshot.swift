@@ -31,7 +31,6 @@ struct OverviewAccess: Sendable {
         canReadSettlements = !roles.isDisjoint(with: ["FinanceOperator", "Auditor", "ConfigurationAdministrator", "Integrator", "Payee"])
         ownBalancesOnly = roles.contains("Payee") && !globalBalances
         ownSettlementsOnly = roles.contains("Payee") && roles.isDisjoint(with: ["FinanceOperator", "Auditor", "ConfigurationAdministrator", "Integrator"])
-        let labels = ["FinanceOperator": "Finance operator", "ConfigurationAdministrator": "Administrator"]
-        roleLabel = user.roles.map { labels[$0] ?? $0 }.joined(separator: " · ")
+        roleLabel = user.roles.map(L10n.displayValue).joined(separator: " · ")
     }
 }

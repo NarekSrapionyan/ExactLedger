@@ -88,12 +88,12 @@ final class EscrowViewModel {
             items = items.map { $0.id == hold.id ? $0.applying(result) : $0 }
         } catch let APIError.rejected(status, problem, _) where status == 409 {
             switch problem?.code {
-            case "HOLD_NOT_DUE": releaseError = "This hold is not due according to the server. Refresh the list before trying again."
-            case "PARTY_NOT_ACTIVE", "ACCOUNT_NOT_POSTABLE": releaseError = "The beneficiary or account is inactive. This hold cannot be released yet."
-            default: releaseError = "This hold can no longer be released. Close this sheet and refresh the list."
+            case "HOLD_NOT_DUE": releaseError = L10n.thisHoldIsNotDueAccordingToTheServerRefreshTheListBeforeTryingAgain
+            case "PARTY_NOT_ACTIVE", "ACCOUNT_NOT_POSTABLE": releaseError = L10n.theBeneficiaryOrAccountIsInactiveThisHoldCannotBeReleasedYet
+            default: releaseError = L10n.thisHoldCanNoLongerBeReleasedCloseThisSheetAndRefreshTheList
             }
         } catch {
-            releaseError = "Release could not be confirmed. You can retry safely; a hold is released only once. \(error.localizedDescription)"
+            releaseError = L10n.releaseConfirmationFailure(String(error.localizedDescription))
         }
     }
 }

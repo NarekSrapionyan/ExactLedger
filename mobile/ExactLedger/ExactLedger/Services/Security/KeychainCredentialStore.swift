@@ -11,7 +11,7 @@ protocol CredentialStoring {
 struct CredentialStoreError: LocalizedError {
     let status: OSStatus
     var errorDescription: String? {
-        "Unable to access secure session storage. Please try again."
+        L10n.unableToAccessSecureSessionStorage
     }
 }
 

@@ -14,11 +14,15 @@ struct StatementEntry: Identifiable, Sendable {
     static let columns = ["id", "event", "postedAtUtc", "journalEntryId", "accountId", "accountType", "partyId", "currency"] + moneyColumns
     static func label(_ key: String) -> String {
         switch key {
-        case "grossAllocation": "Gross allocations"
-        case "heldEscrow": "Net escrow movement"
-        case "releasedEscrow": "Escrow released"
-        case "confirmedPayouts": "Confirmed payouts"
-        default: key.capitalized
+        case "grossAllocation": L10n.grossAllocations
+        case "heldEscrow": L10n.netEscrowMovement
+        case "releasedEscrow": L10n.escrowReleased
+        case "confirmedPayouts": L10n.confirmedPayouts
+        case "debit": L10n.debit
+        case "credit": L10n.credit
+        case "reserved": L10n.reserved
+        case "deductions": L10n.deductions
+        default: key
         }
     }
 }

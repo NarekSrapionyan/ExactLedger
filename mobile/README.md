@@ -110,3 +110,15 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild \
 ```
 
 Tests cover existing HTTP contracts through Alamofire, timestamp formats, auth storage/session behavior, exact signed amounts, multi-page report aggregation, invalid pagination, full-report payout totals, role gating, refresh errors, and currency response races. They use no live credentials or backend. Before release, verify login/logout/relaunch and Overview with your seeded backend, Keychain on a signed device, VoiceOver, and light/dark simulator layouts.
+
+## Holiday Edition
+
+Use the Holiday Edition button at the top of Sign In, or Settings under More after login. Every role can also open Settings from the Overview account sheet, preserving Payee's four-tab navigation. The preference and optional snowfall are stored on-device using SwiftUI AppStorage, survive sign-out/relaunch, and default to the standard edition. An environment palette updates existing views in place without resetting navigation, credentials, filters, or repositories.
+
+Holiday colors come from the Christmas design system in the Stitch project: parchment, evergreen, holly, and gold, with matching dark assets. Native serif headings approximate the reference typography. Santa is a native SwiftUI vector adaptation because the reference image download was unavailable. The Sign In and Overview seasonal cards make no claims about ledger balances or clearing status. Snowfall is decorative, ignores hit testing, is hidden from accessibility, and stops when Reduce Motion is enabled or the app is inactive. Settings controls snowfall independently of the edition. No backend or mock-data behavior changes are involved.
+
+## UI strings and localization
+
+English user-facing copy is centralized in `ExactLedger/ExactLedger/Resources/Localizable.xcstrings`. Views and model/error presentation use typed `L10n` accessors from `Models/Localization/L10n.swift`; add future copy to the catalog and expose an accessor instead of embedding English in Swift. Formatted messages use positional placeholders so translations can reorder values. Add translations through Xcode's String Catalog editor; English is currently the only supplied language.
+
+API enum values, report column keys, currency codes, asset/SF Symbol names, accessibility identifiers, preview names, and mock records remain stable code/data values. Known role, account, and event values are mapped to localized display labels without altering their wire values. Unknown backend labels are shown unchanged. Xcode compiles the catalog into the app's localization resources. The SwiftPM test harness copies and reads the same English catalog because standalone SwiftPM does not compile xcstrings resources.

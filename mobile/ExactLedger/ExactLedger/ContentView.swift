@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(\.ledgerTheme) private var theme
     @Bindable var viewModel: AuthViewModel
     let overviewRepository: any OverviewRepositoryProviding
     let settlementsRepository: any SettlementsRepositoryProviding
@@ -13,14 +14,14 @@ struct ContentView: View {
         Group {
             switch viewModel.state {
             case .restoring:
-                ProgressView("Restoring your session…")
+                ProgressView(L10n.restoringYourSession)
             case .restoreFailed:
                 VStack(spacing: 20) {
-                    ContentUnavailableView("Unable to restore session", systemImage: "wifi.exclamationmark",
-                                           description: Text(viewModel.message ?? "Please try again."))
-                    Button("Try again") { Task { await viewModel.restoreSession() } }
+                    ContentUnavailableView(L10n.unableToRestoreSession, systemImage: "wifi.exclamationmark",
+                                           description: Text(viewModel.message ?? L10n.pleaseTryAgain))
+                    Button(L10n.tryAgain) { Task { await viewModel.restoreSession() } }
                         .buttonStyle(LedgerPrimaryButtonStyle())
-                    Button("Back to sign in") { viewModel.signOut() }
+                    Button(L10n.backToSignIn) { viewModel.signOut() }
                 }
                 .padding(24)
                 .frame(maxWidth: 460)
@@ -33,9 +34,9 @@ struct ContentView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(LedgerTheme.background)
-        .foregroundStyle(LedgerTheme.ink)
-        .tint(LedgerTheme.accent)
+        .background(theme.background)
+        .foregroundStyle(theme.ink)
+        .tint(theme.accent)
         .task { await viewModel.restoreSession() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { viewModel.checkSessionExpiry() }

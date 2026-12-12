@@ -4,7 +4,16 @@ import Observation
 enum MainTab: String, CaseIterable, Identifiable {
     case overview, settlements, escrow, reports, statements, more
     var id: String { rawValue }
-    var title: String { rawValue.capitalized }
+    var title: String {
+        switch self {
+        case .overview: L10n.overview
+        case .settlements: L10n.settlements
+        case .escrow: L10n.escrow
+        case .reports: L10n.reports
+        case .statements: L10n.statements
+        case .more: L10n.more
+        }
+    }
     var symbol: String {
         switch self {
         case .overview: "square.grid.2x2"

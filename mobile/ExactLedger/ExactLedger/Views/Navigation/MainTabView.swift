@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct MainTabView: View {
+    @Environment(\.ledgerTheme) private var theme
     @State private var viewModel: MainNavigationViewModel
     let session: AuthSession
     let overviewRepository: any OverviewRepositoryProviding
@@ -30,7 +31,7 @@ struct MainTabView: View {
                     .tag(tab)
             }
         }
-        .tint(LedgerTheme.accent)
+        .tint(theme.accent)
     }
 
     @ViewBuilder
@@ -55,6 +56,7 @@ struct MainTabView: View {
 }
 
 private struct MoreView: View {
+    @Environment(\.ledgerTheme) private var theme
     let session: AuthSession
     let signOut: () -> Void
     @State private var showsAccount = false
@@ -62,18 +64,21 @@ private struct MoreView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Account") {
+                Section(L10n.account) {
                     Button { showsAccount = true } label: {
                         Label(session.user.username, systemImage: "person.crop.circle")
                     }
-                    Button("Sign out", role: .destructive, action: signOut)
+                    Button(L10n.signOut, role: .destructive, action: signOut)
                 }
-                Section("Your access") {
-                    ForEach(session.user.roles, id: \.self) { Text($0) }
+                Section(L10n.preferences) {
+                    NavigationLink { SettingsView() } label: { Label(L10n.settings, systemImage: "gearshape") }
+                }
+                Section(L10n.yourAccess) {
+                    ForEach(session.user.roles, id: \.self) { Text(L10n.displayValue($0)) }
                 }
             }
-            .scrollContentBackground(.hidden).background(LedgerTheme.background)
-            .foregroundStyle(LedgerTheme.ink).navigationTitle("More")
+            .scrollContentBackground(.hidden).background(theme.background)
+            .foregroundStyle(theme.ink).navigationTitle(L10n.more)
             .sheet(isPresented: $showsAccount) {
                 AuthenticatedSessionView(session: session) { showsAccount = false; signOut() }
             }

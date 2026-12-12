@@ -56,7 +56,7 @@ final class StatementsViewModel {
             guard attempt == generation, selected == selection else { return }
             guard page.recordCount == recordCount, page.totals == totals,
                   Set(records.map(\.id)).isDisjoint(with: page.records.map(\.id)) else {
-                pageErrorMessage = "The statement changed while loading. Refresh to load the latest records and totals."
+                pageErrorMessage = L10n.theStatementChangedWhileLoadingRefreshToLoadTheLatestRecordsAndTotals
                 return
             }
             records += page.records
@@ -70,5 +70,5 @@ final class StatementsViewModel {
 
 private enum StatementAccessError: LocalizedError {
     case missingParty
-    var errorDescription: String? { "Your account has no beneficiary assigned. Contact your administrator to access statements." }
+    var errorDescription: String? { L10n.yourAccountHasNoBeneficiaryAssignedContactYourAdministratorToAccessStatements }
 }

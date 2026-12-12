@@ -54,7 +54,7 @@ final class ReportsViewModel {
             guard attempt == generation, selected == selection else { return }
             guard page.recordCount == recordCount, page.columns == columns, page.totals == totals,
                   Set(records.map(\.id)).isDisjoint(with: page.records.map(\.id)) else {
-                pageErrorMessage = "The report changed while loading. Refresh to load the latest records and totals."
+                pageErrorMessage = L10n.theReportChangedWhileLoadingRefreshToLoadTheLatestRecordsAndTotals
                 return
             }
             records += page.records

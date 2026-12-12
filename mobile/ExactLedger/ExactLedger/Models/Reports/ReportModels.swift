@@ -2,7 +2,7 @@ import Foundation
 
 enum ReportKind: String, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
-    var title: String { self == .accountBalances ? "Account balances" : "Payout instructions" }
+    var title: String { self == .accountBalances ? L10n.accountBalances : L10n.payoutInstructions }
     var symbol: String { self == .accountBalances ? "building.columns" : "arrow.up.right.circle" }
     var totalColumns: [String] { self == .accountBalances ? ["debit", "credit", "reserved"] : ["amount", "reserved", "paid"] }
     var moneyColumns: [String] { self == .accountBalances ? ["debit", "credit", "balance", "reserved", "available"] : ["amount", "reserved", "paid"] }
@@ -72,14 +72,22 @@ struct ReportPage: Sendable {
 extension ReportKind {
     static func label(_ column: String) -> String {
         switch column {
-        case "accountId": "Account ID"
-        case "partyId": "Beneficiary ID"
-        case "accountType": "Account type"
-        case "instructionId": "Instruction ID"
-        case "batchId": "Batch ID"
-        case "businessDate": "Business date"
-        case "paid": "Confirmed payouts"
-        default: column.capitalized
+        case "accountId": L10n.accountID
+        case "partyId": L10n.beneficiaryID
+        case "accountType": L10n.accountType
+        case "instructionId": L10n.instructionID
+        case "batchId": L10n.batchID
+        case "businessDate": L10n.businessDate
+        case "paid": L10n.confirmedPayouts
+        case "debit": L10n.debit
+        case "credit": L10n.credit
+        case "reserved": L10n.reserved
+        case "amount": L10n.amount
+        case "available": L10n.available
+        case "balance": L10n.balance
+        case "currency": L10n.currency
+        case "reference": L10n.reference
+        default: column
         }
     }
 }

@@ -22,7 +22,16 @@ struct EscrowRelease: Decodable, Equatable, Sendable {
 }
 
 enum EscrowStatusFilter: String, CaseIterable, Identifiable {
-    case all = "All statuses", due = "Due", held = "Held", released = "Released", refunded = "Refunded"
+    case all, due, held, released, refunded
+    var title: String {
+        switch self {
+        case .all: L10n.allStatuses
+        case .due: L10n.due
+        case .held: L10n.held
+        case .released: L10n.released
+        case .refunded: L10n.refunded
+        }
+    }
     var id: String { rawValue }
     func matches(_ hold: EscrowHold, at date: Date) -> Bool {
         switch self {
@@ -31,6 +40,16 @@ enum EscrowStatusFilter: String, CaseIterable, Identifiable {
         case .held: hold.state == .held
         case .released: hold.state == .released
         case .refunded: hold.state == .refunded
+        }
+    }
+}
+
+extension EscrowState {
+    var title: String {
+        switch self {
+        case .held: L10n.held
+        case .released: L10n.released
+        case .refunded: L10n.refunded
         }
     }
 }

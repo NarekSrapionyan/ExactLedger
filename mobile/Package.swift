@@ -13,6 +13,7 @@ let package = Package(
             path: "ExactLedger/ExactLedger",
             exclude: ["Views", "Assets.xcassets", "ContentView.swift", "MyApp.swift"],
             sources: ["App", "Models", "Services", "Repositories", "ViewModels"],
+            resources: [.copy("Resources/Localizable.xcstrings")],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         .testTarget(name: "AuthTests", dependencies: ["AuthTestSupport", .product(name: "Alamofire", package: "Alamofire")],

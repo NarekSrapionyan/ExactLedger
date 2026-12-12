@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SignInView: View {
+    @Environment(\.ledgerTheme) private var theme
     @Bindable var viewModel: AuthViewModel
     @State private var showsPassword = false
     @FocusState private var focusedField: Field?
@@ -10,23 +11,27 @@ struct SignInView: View {
         GeometryReader { geometry in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    wordmark.padding(.top, 20)
-                    Spacer(minLength: 56)
+                    ViewThatFits(in: .horizontal) {
+                        HStack { wordmark; Spacer(); HolidayModeButton() }
+                        VStack(alignment: .leading, spacing: 12) { wordmark; HolidayModeButton() }
+                    }.padding(.top, 20)
+                    Spacer(minLength: theme.holiday ? 24 : 56)
+                    if theme.holiday { HolidayWelcome().padding(.bottom, 24) }
                     VStack(alignment: .leading, spacing: 24) {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Sign in to your ledger")
-                                .font(.largeTitle.weight(.bold))
+                            Text(L10n.signInToYourLedger)
+                                .font(theme.title)
                                 .accessibilityAddTraits(.isHeader)
-                            Text("Enter your externally provisioned credentials to continue.")
+                            Text(L10n.enterYourExternallyProvisionedCredentialsToContinue)
                                 .font(.subheadline)
-                                .foregroundStyle(LedgerTheme.secondary)
+                                .foregroundStyle(theme.secondary)
                         }
                         form
                     }
                     Spacer(minLength: 64)
-                    Text("Access and permissions are managed by your organization administrator.")
+                    Text(L10n.accessAndPermissionsAreManagedByYourOrganizationAdministrator)
                         .font(.footnote)
-                        .foregroundStyle(LedgerTheme.secondary)
+                        .foregroundStyle(theme.secondary)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 24)
@@ -37,9 +42,9 @@ struct SignInView: View {
             }
             .scrollDismissesKeyboard(.interactively)
         }
-        .background(LedgerTheme.background)
-        .foregroundStyle(LedgerTheme.ink)
-        .tint(LedgerTheme.accent)
+        .background(theme.background)
+        .foregroundStyle(theme.ink)
+        .tint(theme.accent)
         .onChange(of: viewModel.isSigningIn) { _, signingIn in
             if signingIn { showsPassword = false }
         }
@@ -47,21 +52,21 @@ struct SignInView: View {
 
     private var wordmark: some View {
         HStack(spacing: 10) {
-            Image(systemName: "building.columns")
+            Image(systemName: theme.holiday ? "tree.fill" : "building.columns")
                 .font(.title3.weight(.semibold))
-                .foregroundStyle(LedgerTheme.onAccent)
+                .foregroundStyle(theme.onAccent)
                 .frame(width: 36, height: 36)
-                .background(LedgerTheme.accent, in: RoundedRectangle(cornerRadius: 10))
+                .background(theme.accent, in: RoundedRectangle(cornerRadius: 10))
                 .accessibilityHidden(true)
-            Text("ExactLedger").font(.headline)
+            Text(L10n.exactledger).font(theme.headline)
         }
     }
 
     private var form: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Username").font(.subheadline.weight(.semibold))
-                TextField("Enter your username", text: $viewModel.username)
+                Text(L10n.username).font(.subheadline.weight(.semibold))
+                TextField(L10n.enterYourUsername, text: $viewModel.username)
                     .textContentType(.username)
                     .autocorrectionDisabled()
                     #if os(iOS)
@@ -70,18 +75,18 @@ struct SignInView: View {
                     .submitLabel(.next)
                     .focused($focusedField, equals: .username)
                     .onSubmit { focusedField = .password }
-                    .accessibilityLabel("Username")
+                    .accessibilityLabel(L10n.username)
                     .accessibilityIdentifier("auth.username")
                     .modifier(AuthFieldStyle())
             }
             VStack(alignment: .leading, spacing: 8) {
-                Text("Password").font(.subheadline.weight(.semibold))
+                Text(L10n.password).font(.subheadline.weight(.semibold))
                 HStack(spacing: 8) {
                     Group {
                         if showsPassword {
-                            TextField("Enter your password", text: $viewModel.password)
+                            TextField(L10n.enterYourPassword, text: $viewModel.password)
                         } else {
-                            SecureField("Enter your password", text: $viewModel.password)
+                            SecureField(L10n.enterYourPassword, text: $viewModel.password)
                         }
                     }
                     .textContentType(.password)
@@ -92,7 +97,7 @@ struct SignInView: View {
                     .submitLabel(.go)
                     .focused($focusedField, equals: .password)
                     .onSubmit(submit)
-                    .accessibilityLabel("Password")
+                    .accessibilityLabel(L10n.password)
                     .accessibilityIdentifier("auth.password")
                     Button {
                         showsPassword.toggle()
@@ -102,22 +107,22 @@ struct SignInView: View {
                             .frame(minWidth: 44, minHeight: 44)
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(LedgerTheme.secondary)
-                    .accessibilityLabel(showsPassword ? "Hide password" : "Show password")
+                    .foregroundStyle(theme.secondary)
+                    .accessibilityLabel(showsPassword ? L10n.hidePassword : L10n.showPassword)
                 }
                 .modifier(AuthFieldStyle(verticalPadding: 2))
             }
             if let message = viewModel.message {
                 Label(message, systemImage: "exclamationmark.circle")
                     .font(.subheadline)
-                    .foregroundStyle(LedgerTheme.error)
+                    .foregroundStyle(theme.error)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("auth.error")
             }
             Button(action: submit) {
                 HStack(spacing: 10) {
-                    if viewModel.isSigningIn { ProgressView().tint(LedgerTheme.onAccent) }
-                    Text(viewModel.isSigningIn ? "Signing in…" : "Sign in")
+                    if viewModel.isSigningIn { ProgressView().tint(theme.onAccent) }
+                    Text(viewModel.isSigningIn ? L10n.signingIn : L10n.signIn)
                 }
             }
             .buttonStyle(LedgerPrimaryButtonStyle())
@@ -127,8 +132,8 @@ struct SignInView: View {
         .textFieldStyle(.plain)
         .disabled(viewModel.isSigningIn)
         .padding(16)
-        .background(LedgerTheme.surface, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(LedgerTheme.outline, lineWidth: 0.5))
+        .background(theme.surface, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.outline, lineWidth: 0.5))
     }
 
     private func submit() {
@@ -139,13 +144,14 @@ struct SignInView: View {
 }
 
 private struct AuthFieldStyle: ViewModifier {
+    @Environment(\.ledgerTheme) private var theme
     var verticalPadding: CGFloat = 14
 
     func body(content: Content) -> some View {
         content
             .padding(.horizontal, 12)
             .padding(.vertical, verticalPadding)
-            .background(LedgerTheme.surface, in: RoundedRectangle(cornerRadius: 10))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(LedgerTheme.outline, lineWidth: 1))
+            .background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.outline, lineWidth: 1))
     }
 }
