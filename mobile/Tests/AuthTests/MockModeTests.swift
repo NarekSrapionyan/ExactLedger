@@ -4,24 +4,11 @@ import Testing
 
 @MainActor
 struct MockModeTests {
-    @Test func defaultCompositionRunsWithoutAPIConfiguration() async throws {
-        let container = try AppContainer()
-        #expect(container.usesMockData)
-        #expect(container.authViewModel.username == "finance")
-        #expect(container.authViewModel.password == "demo")
-        await container.authViewModel.restoreSession()
-        #expect(container.authViewModel.state == .signedOut)
-        await container.authViewModel.signIn()
-        guard case let .signedIn(session) = container.authViewModel.state else {
-            Issue.record("Default app should sign in with local demo credentials")
-            return
-        }
-        let overview = try await container.overviewRepository.load(currency: .usd, access: OverviewAccess(user: session.user))
-        #expect(overview.summary?.available.amount == "48290.45")
-        #expect(overview.settlements.count == 5)
-        #expect(overview.hasMoreSettlements)
-        container.authViewModel.signOut()
-        #expect(container.authViewModel.state == .signedOut)
+    @Test func liveCompositionStartsWithoutDemoCredentials() throws {
+        let configuration = try APIConfiguration(baseURL: URL(string: "https://api.example.test")!)
+        let container = try AppContainer(configuration: configuration)
+        #expect(container.authViewModel.username.isEmpty)
+        #expect(container.authViewModel.password.isEmpty)
     }
 
     @Test func financeDataUsesRealRepositoryMappingForEveryCurrency() async throws {

@@ -1129,18 +1129,6 @@
         }
       }
     },
-    "ui.mockDataDemoPasswordDemo": {
-      "extractionState": "manual",
-      "comment": "User-facing text. Positional placeholders may be reordered; keep their types.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mock data · Demo password: demo"
-          }
-        }
-      }
-    },
     "ui.more": {
       "extractionState": "manual",
       "comment": "User-facing text. Positional placeholders may be reordered; keep their types.",

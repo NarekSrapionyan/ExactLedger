@@ -1,4 +1,5 @@
 import Foundation
+@testable import AuthTestSupport
 
 extension MockAPIService: EscrowAPIProviding {
     func escrowHolds(currency: LedgerCurrency?, offset: Int, limit: Int) async throws -> [EscrowHold] {

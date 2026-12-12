@@ -137,7 +137,6 @@ nonisolated enum L10n {
     static func loadingValueOverview(_ value1: String) -> String {
         String(format: text("ui.loadingValueOverview"), locale: Locale.current, value1)
     }
-    static var mockDataDemoPasswordDemo: String { text("ui.mockDataDemoPasswordDemo") }
     static var more: String { text("ui.more") }
     static var netEscrowMovement: String { text("ui.netEscrowMovement") }
     static var noActivity: String { text("ui.noActivity") }

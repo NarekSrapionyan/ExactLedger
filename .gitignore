@@ -64,6 +64,9 @@ DerivedData/
 *.dSYM/
 *.xcarchive/
 
+# Local mobile documentation
+/mobile/README.md
+
 # Operating system files
 .DS_Store
 Thumbs.db

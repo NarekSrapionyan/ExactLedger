@@ -1,4 +1,5 @@
 import Foundation
+@testable import AuthTestSupport
 
 enum MockScenario {
     case populated, empty, overviewErrorOnce, settlementsErrorOnce, settlementsPageErrorOnce, escrowErrorOnce, escrowReleaseErrorOnce, reportsErrorOnce, statementsErrorOnce

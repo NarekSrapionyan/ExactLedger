@@ -1,4 +1,5 @@
 import Foundation
+@testable import AuthTestSupport
 
 extension MockAPIService: StatementsAPIProviding {
     func statement(partyId: UUID, currency: LedgerCurrency, offset: Int, limit: Int) async throws -> ReportResponse {
