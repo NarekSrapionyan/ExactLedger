@@ -1,3 +1,5 @@
+using el.Application.Queries;
+using System.Globalization;
 using el.Api.Errors;
 using el.Application.Knowledge;
 using el.Application.Security;
@@ -34,9 +36,10 @@ public static class PartyEndpoints
     }
 
     /// <summary>List participants for configuration forms (Admin/Auditor).</summary>
-    public static async Task<IResult> ListAsync(int? offset, int? limit, HttpContext context, IPartyProvisioningStore store, CancellationToken ct)
+    public static async Task<IResult> ListAsync(int? offset, int? limit, HttpContext context, IPartyProvisioningStore store, IClientReadQueries metadata, CancellationToken ct)
     {
         if (!ValidPage(offset, limit)) return Invalid(context);
+        context.Response.Headers["X-Total-Count"] = (await metadata.PartyCountAsync(ct)).ToString(CultureInfo.InvariantCulture);
         return Results.Ok((await store.ListAsync(offset ?? 0, limit ?? 50, ct)).Select(Response));
     }
 
