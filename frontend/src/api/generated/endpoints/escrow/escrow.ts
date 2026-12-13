@@ -24,7 +24,9 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CountEscrowParams,
   DueEscrowReleaseResponse,
+  EscrowCounts,
   EscrowHoldResponse,
   EscrowReleaseResponse,
   ListEscrowHoldsParams,
@@ -213,6 +215,99 @@ export const useReleaseEscrow = <TError = ProblemDetails,
       return useMutation(getReleaseEscrowMutationOptions(options), queryClient);
     }
     /**
+ * @summary Count all visible holds by state; due is the subset of Held that is due now.
+ */
+export const countEscrow = (
+    params?: CountEscrowParams,
+ signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EscrowCounts>(
+      {url: `/v1/escrow/counts`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getCountEscrowQueryKey = (params?: CountEscrowParams,) => {
+    return [
+    `/v1/escrow/counts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCountEscrowQueryOptions = <TData = Awaited<ReturnType<typeof countEscrow>>, TError = ProblemDetails>(params?: CountEscrowParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof countEscrow>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCountEscrowQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof countEscrow>>> = ({ signal }) => countEscrow(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof countEscrow>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CountEscrowQueryResult = NonNullable<Awaited<ReturnType<typeof countEscrow>>>
+export type CountEscrowQueryError = ProblemDetails
+
+
+/** @summary Count all visible holds by state; due is the subset of Held that is due now. */
+export function useCountEscrow<TData = Awaited<ReturnType<typeof countEscrow>>, TError = ProblemDetails>(
+ params: undefined |  CountEscrowParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof countEscrow>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof countEscrow>>,
+          TError,
+          Awaited<ReturnType<typeof countEscrow>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Count all visible holds by state; due is the subset of Held that is due now. */
+export function useCountEscrow<TData = Awaited<ReturnType<typeof countEscrow>>, TError = ProblemDetails>(
+ params?: CountEscrowParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof countEscrow>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof countEscrow>>,
+          TError,
+          Awaited<ReturnType<typeof countEscrow>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Count all visible holds by state; due is the subset of Held that is due now. */
+export function useCountEscrow<TData = Awaited<ReturnType<typeof countEscrow>>, TError = ProblemDetails>(
+ params?: CountEscrowParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof countEscrow>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Count all visible holds by state; due is the subset of Held that is due now. */
+export function useCountEscrow<TData = Awaited<ReturnType<typeof countEscrow>>, TError = ProblemDetails>(
+ params?: CountEscrowParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof countEscrow>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCountEscrowQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
  * @summary Read one hold and its effective state.
  */
 export const readEscrowHold = (

@@ -1,25 +1,25 @@
 import { Link } from 'react-router';
-import { useReadParty } from '@/api/generated/endpoints/configuration/configuration';
+import { usePartyName } from '@/api/names';
 import { useAuth, usePermission } from '@/features/auth/authContext';
 import { shortId } from '@/lib/format';
 
 /**
- * A participant's name. Only Admin and Auditor may read parties (GET /v1/parties/{id}); other
- * roles see the short party ID, which is all the settlement API returns to them; a payee sees
- * "You" for their own party.
+ * A participant's name (GET /v1/parties/names). The API returns only the names a role may see:
+ * all of them for Finance, Admin and Auditor, the parties of their settlements for an Integrator,
+ * and their own party for a payee, who sees "You". Hidden names keep the short party ID.
  */
 export function PartyName({ partyId }: { partyId: string | null | undefined }) {
-  const canRead = usePermission('readConfiguration');
   const identity = useAuth().session?.identity;
-  const party = useReadParty(partyId ?? '', { query: { enabled: canRead && Boolean(partyId), staleTime: 5 * 60_000 } });
+  const own = Boolean(identity && partyId === identity.partyId);
+  const name = usePartyName(partyId, !own);
   if (!partyId) {
     return <span>Platform</span>;
   }
-  if (identity && partyId === identity.partyId) {
+  if (own && identity) {
     return <span title={partyId}>You ({identity.username})</span>;
   }
-  if (party.data) {
-    return <span title={partyId}>{party.data.name}</span>;
+  if (name.data) {
+    return <span title={`${name.data} · ${partyId}`}>{name.data}</span>;
   }
   return (
     <span title={partyId} className="tnum">

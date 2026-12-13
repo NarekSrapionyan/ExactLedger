@@ -13,4 +13,6 @@ export interface SettlementPageResponse {
   /** @pattern ^-?(?:0|[1-9]\d*)$ */
   limit: number | string;
   hasMore: boolean;
+  /** @pattern ^-?(?:0|[1-9]\d*)$ */
+  totalCount?: number | string;
 }

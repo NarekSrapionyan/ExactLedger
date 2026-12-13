@@ -17,4 +17,8 @@ export interface EscrowHoldResponse {
   released: Money;
   state: string;
   dueAtUtc: string;
+  /** @nullable */
+  tradeId?: string | null;
+  /** @nullable */
+  releasedAtUtc?: string | null;
 }

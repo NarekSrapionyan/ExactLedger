@@ -418,6 +418,122 @@
         }
       }
     },
+    "/v1/parties/names": {
+      "get": {
+        "tags": [
+          "Participants"
+        ],
+        "summary": "Resolve up to 100 participant names within the caller's existing access scope.",
+        "operationId": "ReadPartyNames",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DisplayName"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/names": {
+      "get": {
+        "tags": [
+          "Audit"
+        ],
+        "summary": "Resolve up to 100 actor usernames for Finance/Admin/Auditor display.",
+        "operationId": "ReadUserNames",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DisplayName"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/payees/{id}/statement": {
       "get": {
         "tags": [
@@ -2662,6 +2778,13 @@
             }
           },
           {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "offset",
             "in": "query",
             "schema": {
@@ -2788,6 +2911,104 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EscrowReleaseResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/escrow/counts": {
+      "get": {
+        "tags": [
+          "Escrow"
+        ],
+        "summary": "Count all visible holds by state; due is the subset of Held that is due now.",
+        "operationId": "CountEscrow",
+        "parameters": [
+          {
+            "name": "settlementId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EscrowCounts"
                 }
               }
             }
@@ -4100,7 +4321,7 @@
           "Reports"
         ],
         "summary": "Read a filtered report. Finance/Auditor read ledger reports; Payees read only their party's balances, statement and instructions.",
-        "description": "Kinds: account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.",
+        "description": "Kinds: account-register, account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.",
         "operationId": "ReadFinancialReport",
         "parameters": [
           {
@@ -4267,7 +4488,7 @@
           "Reports"
         ],
         "summary": "Freeze a complete CSV report. Idempotency-Key retries return the original artifact, timestamp and hash.",
-        "description": "Kinds: account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.",
+        "description": "Kinds: account-register, account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.",
         "operationId": "ExportFinancialReport",
         "parameters": [
           {
@@ -4922,6 +5143,22 @@
         },
         "description": "A typed deduction category."
       },
+      "DisplayName": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "DueEscrowReleaseResponse": {
         "required": [
           "released",
@@ -4943,6 +5180,58 @@
           }
         },
         "description": "The result of releasing every hold due now."
+      },
+      "EscrowCounts": {
+        "required": [
+          "total",
+          "held",
+          "due",
+          "released",
+          "refunded"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "held": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "due": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "released": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "refunded": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
       },
       "EscrowHoldResponse": {
         "required": [
@@ -4979,6 +5268,19 @@
           },
           "dueAtUtc": {
             "type": "string",
+            "format": "date-time"
+          },
+          "tradeId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "releasedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
             "format": "date-time"
           }
         },
@@ -6221,6 +6523,15 @@
           },
           "hasMore": {
             "type": "boolean"
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64",
+            "default": 0
           }
         }
       },
@@ -6520,6 +6831,9 @@
     },
     {
       "name": "Audit"
+    },
+    {
+      "name": "Participants"
     },
     {
       "name": "Reports"

@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/Badge';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Mono } from '@/components/ui/Layout';
 import { usePermission } from '@/features/auth/authContext';
+import { PartyLink } from '@/features/settlements/detail/PartyName';
 import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime, shortId } from '@/lib/format';
 import { formatMoney, isNegativeAmount } from '@/lib/money';
@@ -12,14 +13,12 @@ import { columnLabel } from './reportKinds';
 
 interface Links {
   account: boolean;
-  party: boolean;
   batch: boolean;
 }
 
 /** Where an identifier cell leads, when the role can open that page. */
 function linkFor(column: string, value: string, row: ReportResponseRowsItem, links: Links): string | null {
   if (column === 'accountId' && links.account) return `/ledger/accounts/${value}${row.partyId ? `?partyId=${row.partyId}` : ''}`;
-  if (column === 'partyId' && links.party) return `/admin/participants/${value}`;
   if (column === 'batchId' && links.batch) return `/clearing/${value}`;
   return null;
 }
@@ -31,6 +30,7 @@ function Cell({ column, row, links }: { column: string; row: ReportResponseRowsI
     const currency = row.currency ?? '';
     return <span className={cn('tnum whitespace-nowrap', isNegativeAmount(value) && 'text-error')}>{currency ? formatMoney(value, currency) : value}</span>;
   }
+  if (column === 'partyId') return <span className="block max-w-[150px] truncate"><PartyLink partyId={value} /></span>;
   if (ID_COLUMNS.has(column)) {
     const to = linkFor(column, value, row, links);
     return to ? (
@@ -50,7 +50,6 @@ function Cell({ column, row, links }: { column: string; row: ReportResponseRowsI
 export function ReportTable({ columns, rows }: { columns: readonly string[]; rows: readonly ReportResponseRowsItem[] }) {
   const links: Links = {
     account: usePermission('readLedger'),
-    party: usePermission('readConfiguration'),
     batch: usePermission('runClearing'),
   };
   const definitions: Column<ReportResponseRowsItem>[] = columns.map((column) => ({

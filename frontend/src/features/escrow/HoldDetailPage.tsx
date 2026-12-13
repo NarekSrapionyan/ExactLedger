@@ -7,13 +7,14 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { IdValue } from '@/components/ui/CopyButton';
-import { Banner, KeyValue, Mono } from '@/components/ui/Layout';
+import { Banner, KeyValue } from '@/components/ui/Layout';
 import { Money } from '@/components/ui/Money';
 import { KpiSkeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/States';
 import { Timeline, type TimelineStep } from '@/components/ui/Timeline';
 import { usePermission } from '@/features/auth/authContext';
 import { PartyLink } from '@/features/settlements/detail/PartyName';
+import { settlementReference } from '@/features/settlements/reference';
 import { formatDateTime, formatRelative, shortId } from '@/lib/format';
 import { formatMoneyValue } from '@/lib/money';
 import { holdStatus, isDue } from './holdStatus';
@@ -32,7 +33,8 @@ function lifecycle(hold: EscrowHoldResponse): TimelineStep[] {
     },
   ];
   if (hold.state === 'Released') {
-    steps.push({ title: 'Released to the payee’s payable balance', detail: `Journal reference ESCROW-RELEASE:${hold.id}`, icon: 'lock_open', state: 'done' });
+    const when = hold.releasedAtUtc ? `${formatDateTime(hold.releasedAtUtc)} · ` : '';
+    steps.push({ title: 'Released to the payee’s payable balance', detail: `${when}Journal reference ESCROW-RELEASE:${hold.id}`, icon: 'lock_open', state: 'done' });
   } else if (hold.state === 'Refunded') {
     steps.push({ title: 'Reversed by a full refund of the settlement', detail: 'A refunded hold can no longer be released.', icon: 'undo', state: 'stopped' });
   } else {
@@ -83,12 +85,13 @@ export function HoldDetailPage() {
                 <KeyValue label="Payee"><PartyLink partyId={hold.data.partyId} /></KeyValue>
                 <KeyValue label="Settlement">
                   <Link to={`/settlements/${hold.data.settlementId}`} className="font-mono text-mono-md text-primary hover:underline">
-                    STL-{shortId(hold.data.settlementId).toUpperCase()}
+                    {settlementReference({ id: hold.data.settlementId, tradeId: hold.data.tradeId ?? null })}
                   </Link>
                 </KeyValue>
                 <KeyValue label="Due (UTC)"><span className="tnum">{formatDateTime(hold.data.dueAtUtc)}</span></KeyValue>
+                {hold.data.releasedAtUtc && <KeyValue label="Released (UTC)"><span className="tnum">{formatDateTime(hold.data.releasedAtUtc)}</span></KeyValue>}
                 <KeyValue label="Hold ID"><IdValue value={hold.data.id} /></KeyValue>
-                {hold.data.state === 'Released' && <KeyValue label="Journal reference"><Mono className="whitespace-normal break-all">ESCROW-RELEASE:{hold.data.id}</Mono></KeyValue>}
+                {hold.data.state === 'Released' && <KeyValue label="Journal reference"><span className="break-all font-mono text-mono-md">ESCROW-RELEASE:{hold.data.id}</span></KeyValue>}
               </dl>
             </Card>
             <Banner title="How escrow works">

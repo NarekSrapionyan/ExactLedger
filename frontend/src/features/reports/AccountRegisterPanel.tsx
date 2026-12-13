@@ -11,6 +11,7 @@ import { Pagination } from '@/components/ui/Pagination';
 import { TableSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/States';
 import { CURRENCIES } from '@/lib/money';
+import { isValidPeriod, type RegisterFilter } from './registerFilter';
 
 const PAGE_SIZE = 50;
 
@@ -65,21 +66,19 @@ function MobileRow({ row }: { row: AccountRegisterResponse }) {
 /**
  * Account register (GET /v1/ledger/accounts, Finance and Auditor): each account's opening balance,
  * debits, credits and closing balance for an inclusive UTC period of posting dates. Balances are on
- * the account's normal side and come from the server.
+ * the account's normal side and come from the server. The page exports the same filter as CSV.
  */
-export function AccountRegisterPanel({ initialCurrency }: { initialCurrency: string }) {
-  const [currency, setCurrency] = useState(initialCurrency);
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
+export function AccountRegisterPanel({ value, onChange }: { value: RegisterFilter; onChange: (next: RegisterFilter) => void }) {
+  const { currency, from, to } = value;
   const [offset, setOffset] = useState(0);
-  const invalidPeriod = Boolean(from && to && from > to);
+  const invalidPeriod = !isValidPeriod(value);
   const register = useReadLedgerAccounts(
     { ...(currency ? { currency } : {}), ...(from ? { from } : {}), ...(to ? { to } : {}), offset, limit: PAGE_SIZE },
     { query: { enabled: !invalidPeriod } },
   );
-  const update = (apply: () => void) => {
+  const update = (change: Partial<RegisterFilter>) => {
     setOffset(0);
-    apply();
+    onChange({ ...value, ...change });
   };
   const rows = register.data ?? [];
 
@@ -88,18 +87,18 @@ export function AccountRegisterPanel({ initialCurrency }: { initialCurrency: str
       <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Field label="Currency">
           {({ id }) => (
-            <Select id={id} value={currency} onChange={(event) => update(() => setCurrency(event.target.value))}>
+            <Select id={id} value={currency} onChange={(event) => update({ currency: event.target.value })}>
               {CURRENCIES.map((code) => <option key={code} value={code}>{code} only</option>)}
               <option value="">All currencies</option>
             </Select>
           )}
         </Field>
         <Field label="From (UTC)" hint="Empty: from the first posting.">
-          {({ id, describedBy }) => <Input id={id} aria-describedby={describedBy} type="date" value={from} max={to || undefined} onChange={(event) => update(() => setFrom(event.target.value))} />}
+          {({ id, describedBy }) => <Input id={id} aria-describedby={describedBy} type="date" value={from} max={to || undefined} onChange={(event) => update({ from: event.target.value })} />}
         </Field>
         <Field label="To (UTC, inclusive)" error={invalidPeriod ? 'Choose a date on or after the start.' : undefined}>
           {({ id, describedBy, invalid }) => (
-            <Input id={id} aria-describedby={describedBy} invalid={invalid} type="date" value={to} min={from || undefined} onChange={(event) => update(() => setTo(event.target.value))} />
+            <Input id={id} aria-describedby={describedBy} invalid={invalid} type="date" value={to} min={from || undefined} onChange={(event) => update({ to: event.target.value })} />
           )}
         </Field>
       </div>

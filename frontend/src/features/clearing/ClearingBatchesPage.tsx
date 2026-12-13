@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useListClearingBatches } from '@/api/generated/endpoints/clearing/clearing';
 import type { ClearingBatchResponse } from '@/api/generated/model';
+import { pageSummary, usePagedList } from '@/api/paged';
 import { QueryView } from '@/components/QueryView';
 import { Page } from '@/components/shell/Page';
 import { Badge } from '@/components/ui/Badge';
@@ -36,7 +36,7 @@ export function ClearingBatchesPage() {
   const [offset, setOffset] = useState(0);
   const [prepareOpen, setPrepareOpen] = useState(false);
   const [releaseOpen, setReleaseOpen] = useState(false);
-  const batches = useListClearingBatches({ offset, limit: PAGE_SIZE });
+  const batches = usePagedList<ClearingBatchResponse>('/v1/clearing-batches', { offset, limit: PAGE_SIZE });
 
   return (
     <Page
@@ -57,15 +57,15 @@ export function ClearingBatchesPage() {
       <Card className="overflow-hidden">
         <QueryView
           query={batches}
-          isEmpty={(data) => data.length === 0 && offset === 0}
+          isEmpty={(data) => data.items.length === 0 && offset === 0}
           empty={<EmptyState icon="account_balance" title="No clearing batches yet" description="Prepare a batch to package the day's payable movements into payout instructions." action={<Button onClick={() => setPrepareOpen(true)}>Prepare batch</Button>} />}
         >
-          {(data) => (
+          {({ items, total }) => (
             <>
               <DataTable
                 caption="Clearing batches"
                 columns={COLUMNS}
-                rows={data}
+                rows={items}
                 rowKey={(batch) => batch.id}
                 onRowClick={(batch) => void navigate(`/clearing/${batch.id}`)}
                 renderMobile={(batch) => (
@@ -82,9 +82,9 @@ export function ClearingBatchesPage() {
                 )}
               />
               <Pagination
-                summary={data.length === 0 ? 'No more batches' : `Batches ${offset + 1}–${offset + data.length}`}
+                summary={pageSummary(offset, items.length, total, 'batches')}
                 hasPrevious={offset > 0}
-                hasNext={data.length === PAGE_SIZE}
+                hasNext={total === null ? items.length === PAGE_SIZE : offset + items.length < total}
                 onPrevious={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
                 onNext={() => setOffset(offset + PAGE_SIZE)}
                 loading={batches.isFetching}

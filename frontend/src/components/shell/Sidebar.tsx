@@ -1,7 +1,6 @@
 import { NavLink } from 'react-router';
 import { useAuth, useIdentity, usePermission } from '@/features/auth/authContext';
-import { isDue } from '@/features/escrow/holdStatus';
-import { useEscrowHolds } from '@/features/escrow/useEscrowHolds';
+import { useEscrowCounts } from '@/features/escrow/useEscrowCounts';
 import { cn } from '@/lib/cn';
 import { initials } from '@/lib/format';
 import { roleLabel } from '@/lib/roles';
@@ -44,8 +43,8 @@ export function Sidebar() {
   const canRelease = usePermission('releaseEscrow');
   const canRead = usePermission('readBalancesAndPayouts');
   const showDue = canRelease && canRead;
-  const holds = useEscrowHolds(showDue);
-  const due = showDue ? (holds.data?.holds.filter((hold) => isDue(hold)).length ?? 0) : 0;
+  const counts = useEscrowCounts(undefined, showDue);
+  const due = showDue ? (counts.data?.due ?? 0) : 0;
   const role = roleLabel(identity.roles);
 
   return (

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useListParties } from '@/api/generated/endpoints/configuration/configuration';
 import type { RegisteredPartyResponse } from '@/api/generated/model';
+import { pageSummary, usePagedList } from '@/api/paged';
 import { QueryView } from '@/components/QueryView';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardHeader } from '@/components/ui/Card';
@@ -25,7 +25,7 @@ const COLUMNS: Column<RegisteredPartyResponse>[] = [
 export function ParticipantsSection({ canManage }: { canManage: boolean }) {
   const [offset, setOffset] = useState(0);
   const navigate = useNavigate();
-  const parties = useListParties({ offset, limit: PAGE_SIZE });
+  const parties = usePagedList<RegisteredPartyResponse>('/v1/parties', { offset, limit: PAGE_SIZE });
 
   return (
     <div className="grid grid-cols-12 gap-5">
@@ -39,15 +39,15 @@ export function ParticipantsSection({ canManage }: { canManage: boolean }) {
           <CardHeader title="Participants" description="Open a participant to see its accounts, payout eligibility and reports." />
           <QueryView
             query={parties}
-            isEmpty={(data) => data.length === 0 && offset === 0}
+            isEmpty={(data) => data.items.length === 0 && offset === 0}
             empty={<EmptyState icon="group" title="No participants yet" description="Registered sellers, affiliates and processors appear here." />}
           >
-            {(data) => (
+            {({ items, total }) => (
               <>
                 <DataTable
                   caption="Participants"
                   columns={COLUMNS}
-                  rows={data}
+                  rows={items}
                   rowKey={(party) => party.id}
                   onRowClick={(party) => void navigate(`/admin/participants/${party.id}`)}
                   renderMobile={(party) => (
@@ -61,9 +61,9 @@ export function ParticipantsSection({ canManage }: { canManage: boolean }) {
                   )}
                 />
                 <Pagination
-                  summary={data.length === 0 ? 'No more participants' : `Participants ${offset + 1}–${offset + data.length}`}
+                  summary={pageSummary(offset, items.length, total, 'participants')}
                   hasPrevious={offset > 0}
-                  hasNext={data.length === PAGE_SIZE}
+                  hasNext={total === null ? items.length === PAGE_SIZE : offset + items.length < total}
                   onPrevious={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
                   onNext={() => setOffset(offset + PAGE_SIZE)}
                   loading={parties.isFetching}

@@ -21,9 +21,11 @@ import type {
 
 import type {
   AuditEventResponse,
+  DisplayName,
   GetV1AuditEventsParams,
   HttpValidationProblemDetails,
-  ProblemDetails
+  ProblemDetails,
+  ReadUserNamesParams
 } from '../../model';
 
 import { apiRequest } from '../../../http';
@@ -128,6 +130,99 @@ export function useGetV1AuditEvents<TData = Awaited<ReturnType<typeof getV1Audit
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetV1AuditEventsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Resolve up to 100 actor usernames for Finance/Admin/Auditor display.
+ */
+export const readUserNames = (
+    params?: ReadUserNamesParams,
+ signal?: AbortSignal
+) => {
+
+
+      return apiRequest<DisplayName[]>(
+      {url: `/v1/users/names`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getReadUserNamesQueryKey = (params?: ReadUserNamesParams,) => {
+    return [
+    `/v1/users/names`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getReadUserNamesQueryOptions = <TData = Awaited<ReturnType<typeof readUserNames>>, TError = ProblemDetails>(params?: ReadUserNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readUserNames>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadUserNamesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readUserNames>>> = ({ signal }) => readUserNames(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readUserNames>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReadUserNamesQueryResult = NonNullable<Awaited<ReturnType<typeof readUserNames>>>
+export type ReadUserNamesQueryError = ProblemDetails
+
+
+/** @summary Resolve up to 100 actor usernames for Finance/Admin/Auditor display. */
+export function useReadUserNames<TData = Awaited<ReturnType<typeof readUserNames>>, TError = ProblemDetails>(
+ params: undefined |  ReadUserNamesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readUserNames>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readUserNames>>,
+          TError,
+          Awaited<ReturnType<typeof readUserNames>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Resolve up to 100 actor usernames for Finance/Admin/Auditor display. */
+export function useReadUserNames<TData = Awaited<ReturnType<typeof readUserNames>>, TError = ProblemDetails>(
+ params?: ReadUserNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readUserNames>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readUserNames>>,
+          TError,
+          Awaited<ReturnType<typeof readUserNames>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Resolve up to 100 actor usernames for Finance/Admin/Auditor display. */
+export function useReadUserNames<TData = Awaited<ReturnType<typeof readUserNames>>, TError = ProblemDetails>(
+ params?: ReadUserNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readUserNames>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Resolve up to 100 actor usernames for Finance/Admin/Auditor display. */
+export function useReadUserNames<TData = Awaited<ReturnType<typeof readUserNames>>, TError = ProblemDetails>(
+ params?: ReadUserNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readUserNames>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReadUserNamesQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

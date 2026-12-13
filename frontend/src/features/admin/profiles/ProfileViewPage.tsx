@@ -11,8 +11,9 @@ import { KeyValue } from '@/components/ui/Layout';
 import { Money } from '@/components/ui/Money';
 import { KpiSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/States';
+import { UserName } from '@/components/UserName';
 import { usePermission } from '@/features/auth/authContext';
-import { formatDate, formatFullDateTime, formatRateUnits, shortId } from '@/lib/format';
+import { formatDate, formatFullDateTime, formatRateUnits } from '@/lib/format';
 import { formatMoneyValue } from '@/lib/money';
 import { VersionHistory } from '../versions/VersionHistory';
 
@@ -80,7 +81,7 @@ export function ProfileViewPage() {
             <Card className="p-5 sm:p-6">
               <div className="mb-5 flex flex-wrap items-center gap-2">
                 {profile.publishedAtUtc ? <Badge tone="success" icon="verified">Published</Badge> : <Badge tone="warning">Draft</Badge>}
-                {profile.publishedAtUtc && <span className="text-body-sm text-on-surface-variant">by <span title={profile.publishedBy ?? undefined}>{profile.publishedBy ? `user ${shortId(profile.publishedBy)}` : 'unknown'}</span> · {formatFullDateTime(profile.publishedAtUtc)}</span>}
+                {profile.publishedAtUtc && <span className="text-body-sm text-on-surface-variant">by {profile.publishedBy ? <UserName userId={profile.publishedBy} /> : 'unknown'} · {formatFullDateTime(profile.publishedAtUtc)}</span>}
               </div>
               <Terms profile={profile} />
             </Card>

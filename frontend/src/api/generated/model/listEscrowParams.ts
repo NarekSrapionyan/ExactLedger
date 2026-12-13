@@ -8,6 +8,7 @@
 export type ListEscrowParams = {
   settlementId?: string;
   currency?: string;
+  state?: string;
   /** @pattern ^-?(?:0|[1-9]\d*)$ */
   offset?: number | string;
   /** @pattern ^-?(?:0|[1-9]\d*)$ */

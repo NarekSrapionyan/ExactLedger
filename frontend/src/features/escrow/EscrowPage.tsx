@@ -1,29 +1,30 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import type { EscrowHoldResponse } from '@/api/generated/model';
+import { pageSummary, usePagedList } from '@/api/paged';
 import { FindById } from '@/components/FindById';
 import { Page } from '@/components/shell/Page';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Banner } from '@/components/ui/Layout';
 import { Pagination } from '@/components/ui/Pagination';
 import { TableSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/States';
 import { Tabs } from '@/components/ui/Tabs';
-import { usePermission } from '@/features/auth/authContext';
+import { useIdentity, usePermission } from '@/features/auth/authContext';
+import { isPayeeOnly } from '@/lib/roles';
 import { EscrowTable } from './EscrowTable';
-import { matchesFilter, type HoldFilter } from './holdStatus';
+import type { HoldFilter } from './holdStatus';
 import { ReleaseDueDialog } from './ReleaseDueDialog';
 import { ReleaseHoldDialog } from './ReleaseHoldDialog';
-import { compareByAttention, useEscrowHolds, useTradeIds } from './useEscrowHolds';
+import { useEscrowCounts } from './useEscrowCounts';
 
 const PAGE_SIZE = 20;
-const FILTERS: Array<{ value: HoldFilter; label: string }> = [
-  { value: 'all', label: 'All' },
-  { value: 'due', label: 'Due' },
-  { value: 'held', label: 'Held' },
-  { value: 'released', label: 'Released' },
-  { value: 'refunded', label: 'Refunded' },
+const FILTERS: Array<{ value: HoldFilter; label: string; empty: string }> = [
+  { value: 'all', label: 'All', empty: 'No escrow holds yet' },
+  { value: 'due', label: 'Due', empty: 'No hold is due' },
+  { value: 'held', label: 'Held', empty: 'No held holds' },
+  { value: 'released', label: 'Released', empty: 'No released holds' },
+  { value: 'refunded', label: 'Refunded', empty: 'No refunded holds' },
 ];
 
 function isFilter(value: string | null): value is HoldFilter {
@@ -31,33 +32,29 @@ function isFilter(value: string | null): value is HoldFilter {
 }
 
 /**
- * Escrow (design 05): every hold the identity may read (GET /v1/escrow), with status tabs. Holds
- * that can be released are listed first. A payee sees only their own holds.
+ * Escrow (design 05): the holds the identity may read (GET /v1/escrow), filtered by status on the
+ * server and ordered by release date. Roles that release holds start on the due ones; a payee
+ * sees only their own holds.
  */
 export function EscrowPage() {
   const navigate = useNavigate();
   const canRelease = usePermission('releaseEscrow');
+  const payee = isPayeeOnly(useIdentity().roles);
   const [params, setParams] = useSearchParams();
   const requested = params.get('status');
-  const filter: HoldFilter = isFilter(requested) ? requested : 'all';
-  const [page, setPage] = useState(0);
+  const filter: HoldFilter = isFilter(requested) ? requested : canRelease ? 'due' : 'all';
+  const [offset, setOffset] = useState(0);
   const [releasing, setReleasing] = useState<EscrowHoldResponse | null>(null);
   const [releaseDueOpen, setReleaseDueOpen] = useState(false);
 
-  const list = useEscrowHolds();
-  const holds = list.data?.holds ?? [];
-  // Due status is judged at the time the holds were read; refreshing re-reads them.
-  const now = list.dataUpdatedAt;
-  const counts = Object.fromEntries(FILTERS.map(({ value }) => [value, holds.filter((hold) => matchesFilter(hold, value, now)).length]));
-  const matching = holds.filter((hold) => matchesFilter(hold, filter, now)).sort((a, b) => compareByAttention(a, b, now));
-  const lastPage = Math.max(0, Math.ceil(matching.length / PAGE_SIZE) - 1);
-  const current = Math.min(page, lastPage);
-  const visible = matching.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
-  const tradeIds = useTradeIds(visible.map((hold) => hold.settlementId));
+  const counts = useEscrowCounts();
+  const list = usePagedList<EscrowHoldResponse>('/v1/escrow', { ...(filter === 'all' ? {} : { state: filter }), offset, limit: PAGE_SIZE });
+  const holds = list.data?.items ?? [];
+  const total = list.data?.total ?? null;
 
   const changeFilter = (next: HoldFilter) => {
-    setPage(0);
-    setParams(next === 'all' ? {} : { status: next });
+    setOffset(0);
+    setParams({ status: next });
   };
 
   return (
@@ -66,15 +63,15 @@ export function EscrowPage() {
       actions={canRelease && <Button icon="lock_open" onClick={() => setReleaseDueOpen(true)}>Release due holds</Button>}
       refreshable
     >
-      {list.data?.truncated && (
-        <Banner className="mb-4">Showing the first {holds.length.toLocaleString('en-US')} holds by release date. Open older holds by ID.</Banner>
-      )}
       <Card className="overflow-hidden">
         <div className="flex flex-col-reverse gap-3 border-b border-outline-variant px-5 pt-3 lg:flex-row lg:items-center lg:justify-between lg:pt-0">
           <Tabs
             label="Hold status"
             className="border-b-0"
-            items={FILTERS.map(({ value, label }) => ({ value, label: <>{label}{list.data && <span className="tnum ml-1.5 text-on-surface-variant">{String(counts[value] ?? 0)}</span>}</> }))}
+            items={FILTERS.map(({ value, label }) => ({
+              value,
+              label: <>{label}{counts.data && <span className="tnum ml-1.5 text-on-surface-variant">{counts.data[value].toLocaleString('en-US')}</span>}</>,
+            }))}
             value={filter}
             onChange={changeFilter}
           />
@@ -84,21 +81,21 @@ export function EscrowPage() {
           <TableSkeleton columns={5} />
         ) : list.isError ? (
           <ErrorState error={list.error} onRetry={() => void list.refetch()} />
-        ) : visible.length === 0 ? (
+        ) : holds.length === 0 && offset === 0 ? (
           <EmptyState
             icon="lock_clock"
-            title={filter === 'all' ? 'No escrow holds yet' : 'No holds with this status'}
-            description="Escrow holds are created when a fee profile holds part of a payee's share."
+            title={FILTERS.find((item) => item.value === filter)?.empty ?? 'No holds'}
+            description={filter === 'due' ? 'Due holds are also released automatically every minute.' : 'Escrow holds are created when a fee profile holds part of a payee’s share.'}
           />
         ) : (
           <>
-            <EscrowTable holds={visible} references={tradeIds} canRelease={canRelease} onRelease={setReleasing} />
+            <EscrowTable holds={holds} canRelease={canRelease} ownHolds={payee} onRelease={setReleasing} />
             <Pagination
-              summary={`Showing ${current * PAGE_SIZE + 1}–${current * PAGE_SIZE + visible.length} of ${matching.length} holds`}
-              hasPrevious={current > 0}
-              hasNext={current < lastPage}
-              onPrevious={() => setPage(current - 1)}
-              onNext={() => setPage(current + 1)}
+              summary={pageSummary(offset, holds.length, total, 'holds')}
+              hasPrevious={offset > 0}
+              hasNext={total === null ? holds.length === PAGE_SIZE : offset + holds.length < total}
+              onPrevious={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+              onNext={() => setOffset(offset + PAGE_SIZE)}
               loading={list.isFetching}
             />
           </>

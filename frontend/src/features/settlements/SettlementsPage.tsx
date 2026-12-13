@@ -1,5 +1,6 @@
 import { useNavigate, useSearchParams } from 'react-router';
 import { useListSettlements } from '@/api/generated/endpoints/settlements/settlements';
+import { pageSummary } from '@/api/paged';
 import { FindById } from '@/components/FindById';
 import { QueryView } from '@/components/QueryView';
 import { Page } from '@/components/shell/Page';
@@ -77,7 +78,7 @@ export function SettlementsPage() {
             <>
               <SettlementTable items={data.items} payeeView={payeeView} />
               <Pagination
-                summary={`Showing ${offset + 1}–${offset + data.items.length} settlements`}
+                summary={pageSummary(offset, data.items.length, data.totalCount === undefined ? null : Number(data.totalCount), 'settlements')}
                 hasPrevious={offset > 0}
                 hasNext={data.hasMore}
                 onPrevious={() => update({ offset: Math.max(0, offset - PAGE_SIZE) })}

@@ -82,7 +82,7 @@ Every identity also has **Your account** (roles, bindings, permissions, session,
 | `/` | Operator overview, payee overview, or workspace home (by role) | everyone |
 | `/settlements`, `/settlements/new` | Settlement list (open by ID), new settlement | readers; integrators submit |
 | `/settlements/:id`, `/settlements/:id/trace` | Settlement detail; full calculation trace | readers (payees see their own lines) |
-| `/escrow`, `/escrow/holds/:id` | All escrow holds by status, due holds first (open by ID); one hold with its lifecycle and release | finance, auditor, payee (own holds) |
+| `/escrow`, `/escrow/holds/:id` | Escrow holds by status with counts, opening on the due ones for finance (open by ID); one hold with its lifecycle and release | finance, auditor, payee (own holds) |
 | `/clearing`, `/clearing/:batchId` | Clearing batches; one batch (export, confirm) | finance, scheduler |
 | `/reports`, `/statements` | Financial reports and CSV exports, the account register (opening and closing balances for a period); payee statements | finance, auditor, payee |
 | `/ledger/accounts/:id` | One ledger account: debits, credits, balance, reserved and available | finance, auditor |

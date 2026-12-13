@@ -7,18 +7,24 @@ import { Money } from '@/components/ui/Money';
 import { PartyLink } from '@/features/settlements/detail/PartyName';
 import { settlementReference } from '@/features/settlements/reference';
 import { formatDate } from '@/lib/format';
-import { holdStatus, isDue } from './holdStatus';
+import { holdStatus, isDue, releaseDate } from './holdStatus';
+
+function dateOf(hold: EscrowHoldResponse): string {
+  const date = releaseDate(hold);
+  return date ? formatDate(date) : '–';
+}
 
 interface EscrowTableProps {
   holds: readonly EscrowHoldResponse[];
-  references: ReadonlyMap<string, string | null>;
   canRelease: boolean;
+  /** Hide the payee column: a payee sees only their own holds. */
+  ownHolds?: boolean;
   onRelease: (hold: EscrowHoldResponse) => void;
 }
 
 /** Escrow holds as a table (desktop) or cards (mobile). */
-export function EscrowTable({ holds, references, canRelease, onRelease }: EscrowTableProps) {
-  const reference = (hold: EscrowHoldResponse) => settlementReference({ id: hold.settlementId, tradeId: references.get(hold.settlementId) ?? null });
+export function EscrowTable({ holds, canRelease, ownHolds = false, onRelease }: EscrowTableProps) {
+  const reference = (hold: EscrowHoldResponse) => settlementReference({ id: hold.settlementId, tradeId: hold.tradeId ?? null });
 
   const columns: Column<EscrowHoldResponse>[] = [
     {
@@ -39,7 +45,7 @@ export function EscrowTable({ holds, references, canRelease, onRelease }: Escrow
         </Link>
       ),
     },
-    { key: 'payee', header: 'Payee', render: (hold) => <PartyLink partyId={hold.partyId} /> },
+    ...(ownHolds ? [] : [{ key: 'payee', header: 'Payee', render: (hold) => <PartyLink partyId={hold.partyId} /> } satisfies Column<EscrowHoldResponse>]),
     {
       key: 'status',
       header: 'Status',
@@ -51,7 +57,7 @@ export function EscrowTable({ holds, references, canRelease, onRelease }: Escrow
     {
       key: 'date',
       header: 'Release date',
-      render: (hold) => <span className="tnum whitespace-nowrap text-on-surface-variant">{formatDate(hold.dueAtUtc)}</span>,
+      render: (hold) => <span className="tnum whitespace-nowrap text-on-surface-variant">{dateOf(hold)}</span>,
     },
     ...(canRelease
       ? [
@@ -78,7 +84,7 @@ export function EscrowTable({ holds, references, canRelease, onRelease }: Escrow
             <div className="min-w-0">
               <Link to={`/escrow/holds/${hold.id}`}><Money value={hold.held} size="title-md" /></Link>
               <Link to={`/settlements/${hold.settlementId}`} className="mt-0.5 block truncate font-mono text-mono-sm text-on-surface-variant">{reference(hold)}</Link>
-              <p className="tnum mt-0.5 text-body-sm text-on-surface-variant">Release date {formatDate(hold.dueAtUtc)}</p>
+              {releaseDate(hold) && <p className="tnum mt-0.5 text-body-sm text-on-surface-variant">{hold.state === 'Released' ? 'Released' : 'Release date'} {dateOf(hold)}</p>}
             </div>
             <div className="flex flex-col items-end gap-2">
               <Badge tone={status.tone}>{status.label}</Badge>

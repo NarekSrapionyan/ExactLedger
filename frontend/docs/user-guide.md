@@ -36,8 +36,9 @@ all due holds.
 
 ### Release escrow holds
 
-1. Open **Escrow**. It lists every hold, due holds first, and the tabs filter them by state with
-   a count on each tab. A hold is **Due** when its hold period has ended.
+1. Open **Escrow**. It opens on the **Due** tab: holds whose hold period has ended, oldest first.
+   The other tabs show every hold, the held ones (due holds included), the released and the
+   refunded ones, each with its count.
 2. Release one hold with **Release** on its row, or open the hold (click its amount) and use
    **Release hold**. **Release due holds** releases every due hold at once.
 3. A release is always in full. It moves the amount from the payee's escrow account to their
@@ -75,7 +76,7 @@ Open **Reports** and pick a tab:
 |---|---|
 | Trial balance | Total debits and credits per currency, for all time or a period. They are always equal. |
 | Account balances | Current balance, reserved and available amount per account. Click an account to open it. |
-| Account register | Each account's opening balance, debits, credits and closing balance for a period. No CSV export. |
+| Account register | Each account's opening balance, debits, credits and closing balance for a period. |
 | Journal register | Every journal line with its immutable reference. |
 | Payee statements | One payee's allocations, refunds, escrow movements, reservations and payouts. Needs the payee's party ID. |
 | Payout instructions | Instructions in clearing batches and their paid amounts. |

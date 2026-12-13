@@ -11,8 +11,9 @@ import { KeyValue } from '@/components/ui/Layout';
 import { Money } from '@/components/ui/Money';
 import { KpiSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/States';
+import { UserName } from '@/components/UserName';
 import { usePermission } from '@/features/auth/authContext';
-import { formatDate, formatFullDateTime, formatRateUnits, shortId } from '@/lib/format';
+import { formatDate, formatFullDateTime, formatRateUnits } from '@/lib/format';
 import { VersionHistory } from '../versions/VersionHistory';
 
 type Example = RuleResponse['content']['fixtures'][number];
@@ -60,7 +61,7 @@ export function RuleViewPage() {
               <div className="mb-5 flex flex-wrap items-center gap-2">
                 {rule.publishedAtUtc ? <Badge tone="success" icon="verified">Published</Badge> : <Badge tone="warning">Draft</Badge>}
                 {c.isSynthetic && <Badge>Synthetic rate</Badge>}
-                {rule.publishedAtUtc && <span className="text-body-sm text-on-surface-variant">by <span title={rule.publishedBy ?? undefined}>{rule.publishedBy ? `user ${shortId(rule.publishedBy)}` : 'unknown'}</span> · {formatFullDateTime(rule.publishedAtUtc)}</span>}
+                {rule.publishedAtUtc && <span className="text-body-sm text-on-surface-variant">by {rule.publishedBy ? <UserName userId={rule.publishedBy} /> : 'unknown'} · {formatFullDateTime(rule.publishedAtUtc)}</span>}
               </div>
               <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <KeyValue label="Region">{c.regionCode}{regionName ? ` · ${regionName}` : ''}</KeyValue>

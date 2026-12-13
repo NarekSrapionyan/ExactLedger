@@ -154,7 +154,7 @@ export function useReadPayeeStatement<TData = Awaited<ReturnType<typeof readPaye
 
 
 /**
- * Kinds: account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.
+ * Kinds: account-register, account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.
  * @summary Read a filtered report. Finance/Auditor read ledger reports; Payees read only their party's balances, statement and instructions.
  */
 export const readFinancialReport = (
@@ -206,7 +206,7 @@ export type ReadFinancialReportQueryError = ProblemDetails
 
 
 /**
- * Kinds: account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.
+ * Kinds: account-register, account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.
  * @summary Read a filtered report. Finance/Auditor read ledger reports; Payees read only their party's balances, statement and instructions.
  */
 export function useReadFinancialReport<TData = Awaited<ReturnType<typeof readFinancialReport>>, TError = ProblemDetails>(
@@ -221,7 +221,7 @@ export function useReadFinancialReport<TData = Awaited<ReturnType<typeof readFin
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Kinds: account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.
+ * Kinds: account-register, account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.
  * @summary Read a filtered report. Finance/Auditor read ledger reports; Payees read only their party's balances, statement and instructions.
  */
 export function useReadFinancialReport<TData = Awaited<ReturnType<typeof readFinancialReport>>, TError = ProblemDetails>(
@@ -236,7 +236,7 @@ export function useReadFinancialReport<TData = Awaited<ReturnType<typeof readFin
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Kinds: account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.
+ * Kinds: account-register, account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.
  * @summary Read a filtered report. Finance/Auditor read ledger reports; Payees read only their party's balances, statement and instructions.
  */
 export function useReadFinancialReport<TData = Awaited<ReturnType<typeof readFinancialReport>>, TError = ProblemDetails>(
@@ -245,7 +245,7 @@ export function useReadFinancialReport<TData = Awaited<ReturnType<typeof readFin
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Kinds: account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.
+ * Kinds: account-register, account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.
  * @summary Read a filtered report. Finance/Auditor read ledger reports; Payees read only their party's balances, statement and instructions.
  */
 export function useReadFinancialReport<TData = Awaited<ReturnType<typeof readFinancialReport>>, TError = ProblemDetails>(
@@ -267,7 +267,7 @@ export function useReadFinancialReport<TData = Awaited<ReturnType<typeof readFin
 
 
 /**
- * Kinds: account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.
+ * Kinds: account-register, account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.
  * @summary Freeze a complete CSV report. Idempotency-Key retries return the original artifact, timestamp and hash.
  */
 export const exportFinancialReport = (
@@ -324,7 +324,7 @@ const {mutation: mutationOptions} = options ?
     export type ExportFinancialReportMutationVariables = {kind: string;data: ReportFilter;headers: ExportFinancialReportHeaders}
 
     /**
- * Kinds: account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.
+ * Kinds: account-register, account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.
  * @summary Freeze a complete CSV report. Idempotency-Key retries return the original artifact, timestamp and hash.
  */
 export const useExportFinancialReport = <TError = ProblemDetails,

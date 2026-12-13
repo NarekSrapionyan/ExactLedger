@@ -15,6 +15,7 @@ import { isPayeeOnly, reportKindsFor, type ReportKind } from '@/lib/roles';
 import { AccountRegisterPanel } from './AccountRegisterPanel';
 import { ExportReportDialog } from './ExportReportDialog';
 import { ReportFilters, type FilterState } from './ReportFilters';
+import { isValidPeriod, type RegisterFilter } from './registerFilter';
 import { REPORT_KINDS } from './reportKinds';
 import { ReportTable } from './ReportTable';
 import { ReportTotals } from './ReportTotals';
@@ -65,11 +66,18 @@ export function ReportsPage() {
     batchId: GUID_PATTERN.test(params.get('batchId') ?? '') ? (params.get('batchId') ?? '') : '',
     partyId: GUID_PATTERN.test(params.get('partyId') ?? '') ? (params.get('partyId') ?? '') : '',
   }));
+  const [registerFilter, setRegisterFilter] = useState<RegisterFilter>(() => ({ currency: filters.currency, from: '', to: '' }));
   const [offset, setOffset] = useState(0);
   const [exportOpen, setExportOpen] = useState(false);
   const filter = filterFor(kind, filters, payee);
+  const registerQuery: ReportQuery = {
+    ...(registerFilter.currency ? { currency: registerFilter.currency } : {}),
+    ...(registerFilter.from ? { from: registerFilter.from } : {}),
+    ...(registerFilter.to ? { to: registerFilter.to } : {}),
+  };
   const needsParty = !payee && REPORT_KINDS[kind].party === 'required' && !GUID_PATTERN.test(filters.partyId);
   const report = useReadFinancialReport(kind, { ...filter, offset, limit: PAGE_SIZE }, { query: { enabled: !needsParty && !register } });
+  const canExport = register ? isValidPeriod(registerFilter) : !needsParty && Boolean(report.data);
 
   const changeKind = (next: ReportTab) => {
     setOffset(0);
@@ -85,7 +93,7 @@ export function ReportsPage() {
     <Page
       title={payee ? 'Statements' : 'Reports'}
       refreshable
-      actions={!register && <Button icon="download" disabled={needsParty || !report.data} onClick={() => setExportOpen(true)}>Export CSV</Button>}
+      actions={<Button icon="download" disabled={!canExport} onClick={() => setExportOpen(true)}>Export CSV</Button>}
     >
       <Tabs
         label="Report"
@@ -96,7 +104,7 @@ export function ReportsPage() {
       />
       <p className="mb-4 text-body-md text-on-surface-variant">{register ? REGISTER_INFO.description : REPORT_KINDS[kind].description}</p>
       {register ? (
-        <AccountRegisterPanel initialCurrency={filters.currency} />
+        <AccountRegisterPanel value={registerFilter} onChange={setRegisterFilter} />
       ) : (
         <>
           <ReportFilters kind={kind} payee={payee} value={filters} onChange={changeFilters} />
@@ -131,7 +139,7 @@ export function ReportsPage() {
           )}
         </>
       )}
-      <ExportReportDialog open={exportOpen} onClose={() => setExportOpen(false)} kind={kind} filter={filter} />
+      <ExportReportDialog open={exportOpen} onClose={() => setExportOpen(false)} kind={register ? REGISTER : kind} filter={register ? registerQuery : filter} />
     </Page>
   );
 }

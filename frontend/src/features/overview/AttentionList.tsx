@@ -6,8 +6,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { formatDate } from '@/lib/format';
 import { formatMoneyValue } from '@/lib/money';
 import { batchLabel } from '@/features/clearing/batchState';
-import { isDue } from '@/features/escrow/holdStatus';
-import { useEscrowHolds } from '@/features/escrow/useEscrowHolds';
+import { useEscrowCounts } from '@/features/escrow/useEscrowCounts';
 
 interface AttentionListProps {
   currency: string;
@@ -18,8 +17,7 @@ interface AttentionListProps {
 /** "Requires attention": unconfirmed clearing batches and due escrow holds of the currency. */
 export function AttentionList({ currency, batches, loading }: AttentionListProps) {
   const open = (batches ?? []).filter((batch) => batch.currency === currency && batch.state !== 'Confirmed');
-  const holds = useEscrowHolds();
-  const due = holds.data?.holds.filter((hold) => hold.held.currency === currency && isDue(hold)).length;
+  const due = useEscrowCounts(currency).data?.due;
 
   return (
     <Card className="overflow-hidden">

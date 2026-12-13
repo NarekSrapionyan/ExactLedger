@@ -4,6 +4,7 @@ import { useGetV1AuditEvents } from '@/api/generated/endpoints/audit/audit';
 import type { AuditEventResponse } from '@/api/generated/model';
 import { QueryView } from '@/components/QueryView';
 import { Page } from '@/components/shell/Page';
+import { UserName } from '@/components/UserName';
 import { Card } from '@/components/ui/Card';
 import { CopyButton } from '@/components/ui/CopyButton';
 import { DataTable, type Column } from '@/components/ui/DataTable';
@@ -50,7 +51,7 @@ export function AuditPage() {
         </div>
       ),
     },
-    { key: 'actor', header: 'Actor', render: (event) => <Mono title={event.actorId}>{display(event.actorId)}</Mono> },
+    { key: 'actor', header: 'Actor', render: (event) => <UserName userId={event.actorId} fallback="" /> },
     { key: 'target', header: 'Target', render: (event) => <Target event={event} roles={identity.roles} /> },
     {
       key: 'correlation',
@@ -85,7 +86,7 @@ export function AuditPage() {
                     <p className="font-label text-label-lg text-on-surface">{operationLabel(event.operation)}</p>
                     <p className="mt-0.5 text-body-sm text-on-surface-variant tnum">{formatFullDateTime(event.occurredAtUtc)}</p>
                     <p className="mt-0.5 text-body-sm text-on-surface-variant">
-                      By <Mono>{display(event.actorId)}</Mono> · <Target event={event} roles={identity.roles} />
+                      By <UserName userId={event.actorId} fallback="" /> · <Target event={event} roles={identity.roles} />
                     </p>
                   </div>
                 )}

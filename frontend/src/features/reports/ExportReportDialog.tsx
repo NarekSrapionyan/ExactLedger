@@ -19,7 +19,8 @@ import type { ReportKind } from '@/lib/roles';
 interface ExportReportDialogProps {
   open: boolean;
   onClose: () => void;
-  kind: ReportKind;
+  /** A report kind, or the account register. */
+  kind: ReportKind | 'account-register';
   filter: ReportFilter;
 }
 

@@ -1,8 +1,9 @@
 # Implementation plan and status
 
-Built against the backend on `development` at the merge of PR #35 (workspace layout), which
-includes PR #29 (automatic escrow release and daily clearing, PRP routes) and PR #32 (Identity and
-runtime update). `docs/openapi.json` was exported from that API on 2026-12-13.
+Built against the backend on `development` at 0628b1e, which includes PR #36 (display names,
+escrow filter and counts, list totals, account-register export), PR #35 (workspace layout),
+PR #29 (automatic escrow release and daily clearing, PRP routes) and PR #32 (Identity and runtime
+update). `docs/openapi.json` was exported from that API on 2026-12-13.
 
 ## Screens
 
@@ -64,6 +65,17 @@ fonts, labels above every title, filled pills) was replaced with a quieter style
 - [x] Escrow statuses read Due, Held, Released and Refunded; the clearing batch page leads with "Batch #CB-…",
       Export CSV and Confirm bank payment
 
+## Updated for the current backend (PR #36)
+
+- [x] Participant names everywhere a party appears (`GET /v1/parties/names`, batched 100 IDs per
+      request and cached); each role sees only the names the API gives it, others keep the short ID
+- [x] Usernames for audit actors and configuration publishers (`GET /v1/users/names`, audit readers)
+- [x] Escrow filters and pages on the server (`state`, `X-Total-Count`); tab counts, the sidebar badge
+      and the overview come from `GET /v1/escrow/counts`. Release-capable roles open on the Due tab
+- [x] Holds show their trade ID and, once released, the release time
+- [x] "Showing 1–20 of N" on settlements (`totalCount`), clearing batches, participants and escrow
+- [x] Export CSV on the account register (`POST /v1/reports/account-register/exports`)
+
 ## Verification done
 
 - `npm run build`, `npm run lint` and `npm run test` pass; CI (`../.github/workflows/frontend-ci.yml`)
@@ -71,7 +83,7 @@ fonts, labels above every title, filled pills) was replaced with a quieter style
 - Every screen was compared with the design screenshots at 1440px and 390px, and after the visual refresh
   checked again for every role at 1440px and 390px, light and dark.
 - The added pages were checked at 1440px and 390px, light and dark, against the current API
-  (PR #35) on a throwaway database loaded with demo data: a month of settlements in three
+  (PR #36) on a throwaway database loaded with demo data: a month of settlements in three
   currencies, refunds, holds in every state and batches in every state. The schedulers were
   turned off for these checks so that due holds stayed visible.
 - Every operation in `docs/openapi.json` is called by the UI, except the duplicate payee-statement
@@ -83,10 +95,11 @@ fonts, labels above every title, filled pills) was replaced with a quieter style
 
 ## API gaps (the API wins; the UI adapts instead of inventing data)
 
-1. **The escrow list has no status filter or count.** `GET /v1/escrow` pages by due date (at most
-   100 a page). The Escrow page reads up to 1,000 holds and filters, counts and sorts them in the
-   browser (records, not money), and says so when there are more. Hold responses have no trade
-   ID, so the table reads the settlements of the visible rows for their references.
+PR #36 closed the earlier gaps on escrow filtering and counts, hold trade IDs and release times,
+party names and identity names.
+
+1. **Escrow holds are always ordered by release date, oldest first.** The Released and All tabs
+   therefore start with the oldest holds.
 2. **No aggregate "available for payout" or "held in escrow" across payees.** Summing per-account
    rows in the browser would be client-side money arithmetic. The operator overview shows
    backend totals instead: confirmed payouts this month (batch summary), reserved for payout
@@ -94,32 +107,27 @@ fonts, labels above every title, filled pills) was replaced with a quieter style
 3. **The settlement list has no status, seller or text search.** The design's search box, status
    filter and seller column are not offered. Refund status is shown on the detail page
    (`GET /v1/settlements/{id}/refund`, where 404 means no refund).
-4. **Party names are only readable by Admin and Auditor.** Finance, integrators and payees see
-   short party IDs ("Party 625ef6d0"); Admin and Auditor see names and can open the participant page.
-5. **Participant registration has no type or ledger currency.** The backend creates payable and
+4. **Participant registration has no type or ledger currency.** The backend creates payable and
    escrow accounts in every currency. "Payout eligibility" maps to `payoutEligible`.
-6. **Integrators cannot list fee profiles, regions or parties.** The new-settlement form takes the
+5. **Integrators cannot list fee profiles, regions or parties.** The new-settlement form takes the
    stable profile ID, corporate code, region code and party IDs as validated text. Admins see the
    stable profile ID on each profile card to pass on.
-7. **OpenAPI omits some response bodies:** draft create and update (typed in `src/api/configuration.ts`),
-   CSV downloads and the simulated statement (`src/api/files.ts`).
-8. **No released-at time on holds.** Released holds show the end of their hold period.
-9. **Session timeout.** The design mentions 15 minutes of inactivity; the backend issues fixed
+6. **OpenAPI omits some response bodies:** draft create and update (typed in `src/api/configuration.ts`),
+   CSV downloads and the simulated statement (`src/api/files.ts`). The generated client also
+   returns only response bodies, so the lists that show "of N" read `X-Total-Count` in `src/api/paged.ts`.
+7. **Session timeout.** The design mentions 15 minutes of inactivity; the backend issues fixed
    30-minute tokens with no refresh, so the expired message says that.
-10. **Payee/operator view switch.** It was a design preview, so it is not built: the view follows
-    the signed-in identity's roles.
-11. **No CORS.** The app must be served from the same origin as the API (Vite proxy in
-    development, a reverse proxy in production).
-12. **No identity names.** `publishedBy` and audit actors are identity IDs and there is no endpoint
-    to read an identity, so the UI shows the short ID ("user fdec022e") with the full ID on hover.
-13. **The account balance endpoint has no party, type, reserved or available amount.** The ledger account
+8. **Payee/operator view switch.** It was a design preview, so it is not built: the view follows
+   the signed-in identity's roles.
+9. **No CORS.** The app must be served from the same origin as the API (Vite proxy in
+   development, a reverse proxy in production).
+10. **The account balance endpoint has no party, type, reserved or available amount.** The ledger account
     page combines `GET /v1/ledger/accounts/{accountId}/balance` with the account's row in the
     account-balances report (up to 1000 rows; narrowed by the `partyId` query parameter when the
     linking page passes it).
 
 ## Possible follow-ups
 
-- Backend: a status filter and counts on `GET /v1/escrow`, the trade ID and a released-at time on holds, and party names in settlement responses.
+- Backend: newest-first ordering for released and refunded holds on `GET /v1/escrow`.
 - Backend: add the missing response schemas to OpenAPI, so every call uses the generated client.
 - Frontend: browser end-to-end tests (Playwright) for the UI workflows above.
-- Frontend: CSV export of the account register once the API offers it (the register has no export endpoint).
