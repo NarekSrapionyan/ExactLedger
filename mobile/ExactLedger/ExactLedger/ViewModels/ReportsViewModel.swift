@@ -1,0 +1,67 @@
+import Foundation
+import Observation
+
+@MainActor @Observable
+final class ReportsViewModel {
+    var kind: ReportKind = .accountBalances
+    var currency: LedgerCurrency = .usd
+    private(set) var records: [ReportRecord] = []
+    private(set) var columns: [String] = []
+    private(set) var totals: [String: MoneyAmount] = [:]
+    private(set) var recordCount = 0
+    private(set) var isLoading = false
+    private(set) var isLoadingMore = false
+    private(set) var errorMessage: String?
+    private(set) var pageErrorMessage: String?
+    private(set) var loadedAt: Date?
+    @ObservationIgnored private let repository: any ReportsRepositoryProviding
+    @ObservationIgnored private var generation = 0
+    private var loadedSelection: String?
+    var selection: String { kind.rawValue + currency.rawValue }
+    var hasMore: Bool { records.count < recordCount }
+    var isCurrent: Bool { loadedSelection == selection }
+
+    init(repository: any ReportsRepositoryProviding) { self.repository = repository }
+
+    func reload() async {
+        generation += 1
+        let attempt = generation, selected = selection
+        let requestedKind = kind, requestedCurrency = currency
+        records = []; totals = [:]; columns = []; recordCount = 0; loadedAt = nil
+        errorMessage = nil; pageErrorMessage = nil; isLoading = true; isLoadingMore = false
+        defer { if generation == attempt { isLoading = false } }
+        do {
+            let page = try await repository.load(kind: requestedKind, currency: requestedCurrency, offset: 0, limit: 20)
+            try Task.checkCancellation()
+            guard attempt == generation, selected == selection else { return }
+            records = page.records; columns = page.columns; totals = page.totals; recordCount = page.recordCount
+            loadedSelection = selected; loadedAt = Date()
+        } catch is CancellationError { return }
+        catch {
+            guard attempt == generation, selected == selection else { return }
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func loadMore() async {
+        guard hasMore, isCurrent, !isLoading, !isLoadingMore else { return }
+        let attempt = generation, selected = selection
+        isLoadingMore = true; pageErrorMessage = nil
+        defer { if generation == attempt { isLoadingMore = false } }
+        do {
+            let page = try await repository.load(kind: kind, currency: currency, offset: records.count, limit: 20)
+            try Task.checkCancellation()
+            guard attempt == generation, selected == selection else { return }
+            guard page.recordCount == recordCount, page.columns == columns, page.totals == totals,
+                  Set(records.map(\.id)).isDisjoint(with: page.records.map(\.id)) else {
+                pageErrorMessage = L10n.theReportChangedWhileLoadingRefreshToLoadTheLatestRecordsAndTotals
+                return
+            }
+            records += page.records
+        } catch is CancellationError { return }
+        catch {
+            guard attempt == generation, selected == selection else { return }
+            pageErrorMessage = error.localizedDescription
+        }
+    }
+}
