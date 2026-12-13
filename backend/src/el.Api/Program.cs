@@ -82,6 +82,12 @@ else
 {
     app.UseHttpsRedirection();
 }
+if (app.Environment.IsDevelopment())
+{
+    // Run before the API-only route guard so the bundled UI assets can be served.
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "ExactLedger API v1"));
+}
+
 app.UseApiSecurity();
 app.MapIdentityEndpoints();
 app.MapLedgerEndpoints();
