@@ -27,13 +27,26 @@ describe('regional rule form', () => {
 
     expect(form.version).toBe('4');
     expect(ruleSchema.safeParse(form).success).toBe(true);
-    expect(toRuleRequest(form).effectiveFrom).toBe('2026-09-01T17:45:59Z');
+    expect(toRuleRequest(form).effectiveFrom).toBe('2026-09-01T17:45:59+00:00');
   });
 
   it('round-trips a saved period without moving either boundary', () => {
-    const request = toRuleRequest(ruleFormFrom(content, false));
+    expect(toRuleRequest(ruleFormFrom(content, false))).toEqual(content);
+  });
 
-    expect(request.effectiveFrom).toBe('2026-03-01T06:00:05Z');
-    expect(request.effectiveTo).toBe('2026-09-01T17:45:59Z');
+  it('continues a rule whose end has microseconds, sending the exact server boundary', () => {
+    const previous = { ...content, effectiveTo: '2026-09-01T17:45:59.123456+00:00' };
+    const form = { ...ruleFormFrom(previous, true), effectiveTo: '2027-01-01T00:00' };
+
+    expect(ruleSchema.safeParse(form).success).toBe(true);
+    expect(toRuleRequest(form).effectiveFrom).toBe('2026-09-01T17:45:59.123456+00:00');
+  });
+
+  it('round-trips a rule draft whose boundaries have microseconds', () => {
+    const draft = { ...content, effectiveFrom: '2026-03-01T06:00:05.654321+00:00', effectiveTo: '2026-09-01T17:45:59.123456+00:00' };
+    const form = ruleFormFrom(draft, false);
+
+    expect(ruleSchema.safeParse(form).success).toBe(true);
+    expect(toRuleRequest(form)).toEqual(draft);
   });
 });

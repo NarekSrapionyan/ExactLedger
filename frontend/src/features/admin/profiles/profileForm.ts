@@ -3,7 +3,7 @@ import type { ProfileRequest } from '@/api/generated/model';
 import { percentToRateUnits, rateUnitsToPercent } from '@/lib/format';
 import { CURRENCIES, exampleAmount, isCurrency } from '@/lib/money';
 import { newGuid } from '@/lib/ids';
-import { checkAmounts, codeSchema, guidSchema, noteSchema, percentSchema, toUtcIso, toUtcLocal, utcInstantSchema } from '../validation';
+import { checkAmounts, checkPeriod, codeSchema, EMPTY_PERIOD, guidSchema, noteSchema, percentSchema, periodFieldsFrom, periodRequest, periodSchemaFields } from '../validation';
 
 const fixtureSchema = z.object({
   note: noteSchema(2000, 'Describe the example.'),
@@ -33,8 +33,7 @@ export const profileSchema = z
     holdDays: z.string().regex(/^(?:[0-9]|[12][0-9]|30)$/, 'Hold days are 0 to 30; 0 means no escrow.'),
     commissionAccountId: guidSchema,
     processorAccountId: guidSchema,
-    effectiveFrom: utcInstantSchema,
-    effectiveTo: utcInstantSchema,
+    ...periodSchemaFields,
     sourceNote: noteSchema(2000, 'Explain the source or assumption of these values.'),
     isSynthetic: z.boolean(),
     fixtures: z.array(fixtureSchema).min(1, 'Attach at least one worked example.').max(100, 'Attach at most 100 examples.'),
@@ -55,9 +54,7 @@ export const profileSchema = z
         { path: ['fixtures', index, 'expectedPayable'], value: fixture.expectedPayable },
       ]);
     });
-    if (value.effectiveFrom >= value.effectiveTo) {
-      context.addIssue({ code: 'custom', path: ['effectiveTo'], message: 'The end must be after the start.' });
-    }
+    checkPeriod(context, value);
   });
 
 export type ProfileForm = z.infer<typeof profileSchema>;
@@ -73,7 +70,7 @@ export function newProfileForm(): ProfileForm {
     profileId: newGuid(), version: '1', clientId: '', corporateCode: '', currency: 'USD',
     commissionPercent: '0', processorPercent: '0', processorFixed: '0.00', processorFloor: '', processorCap: '',
     roundingMode: 'HalfEven', escrowPercent: '0', holdDays: '0', commissionAccountId: '', processorAccountId: '',
-    effectiveFrom: '', effectiveTo: '', sourceNote: '', isSynthetic: true, fixtures: [emptyFixture('USD')],
+    ...EMPTY_PERIOD, sourceNote: '', isSynthetic: true, fixtures: [emptyFixture('USD')],
   };
 }
 
@@ -95,8 +92,7 @@ export function profileFormFrom(content: ProfileRequest, asNewVersion: boolean):
     holdDays: String(content.holdDays),
     commissionAccountId: content.commissionAccountId,
     processorAccountId: content.processorAccountId,
-    effectiveFrom: toUtcLocal(asNewVersion ? content.effectiveTo : content.effectiveFrom),
-    effectiveTo: asNewVersion ? '' : toUtcLocal(content.effectiveTo),
+    ...periodFieldsFrom(content, asNewVersion),
     sourceNote: content.sourceNote,
     isSynthetic: content.isSynthetic,
     fixtures: content.fixtures.map((fixture) => ({
@@ -130,8 +126,7 @@ export function toProfileRequest(form: ProfileForm): ProfileRequest {
     holdDays: Number(form.holdDays),
     commissionAccountId: form.commissionAccountId,
     processorAccountId: form.processorAccountId,
-    effectiveFrom: toUtcIso(form.effectiveFrom),
-    effectiveTo: toUtcIso(form.effectiveTo),
+    ...periodRequest(form),
     sourceNote: form.sourceNote.trim(),
     isSynthetic: form.isSynthetic,
     fixtures: form.fixtures.map((fixture) => ({

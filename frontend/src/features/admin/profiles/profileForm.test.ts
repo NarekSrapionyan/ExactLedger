@@ -40,7 +40,7 @@ describe('fee profile form', () => {
   it('round-trips saved content without changing any value', () => {
     const form = profileFormFrom(content, false);
     expect(profileSchema.safeParse(form).success).toBe(true);
-    expect(toProfileRequest(form)).toEqual({ ...content, effectiveFrom: '2026-01-01T00:00:00Z', effectiveTo: '2027-01-01T00:00:00Z' });
+    expect(toProfileRequest(form)).toEqual(content);
   });
 
   it('starts a new version at version + 1, where the previous one ends', () => {
@@ -57,15 +57,47 @@ describe('fee profile form', () => {
     const form = { ...profileFormFrom(previous, true), effectiveTo: '2028-01-01T00:00' };
 
     expect(profileSchema.safeParse(form).success).toBe(true);
-    expect(toProfileRequest(form).effectiveFrom).toBe('2027-01-01T08:15:42Z');
+    expect(toProfileRequest(form).effectiveFrom).toBe('2027-01-01T08:15:42+00:00');
   });
 
   it('keeps the seconds of a saved draft when it is edited', () => {
     const draft = { ...content, effectiveFrom: '2026-06-01T12:00:30+00:00', effectiveTo: '2027-01-01T08:15:42+00:00' };
     const request = toProfileRequest(profileFormFrom(draft, false));
 
-    expect(request.effectiveFrom).toBe('2026-06-01T12:00:30Z');
-    expect(request.effectiveTo).toBe('2027-01-01T08:15:42Z');
+    expect(request.effectiveFrom).toBe('2026-06-01T12:00:30+00:00');
+    expect(request.effectiveTo).toBe('2027-01-01T08:15:42+00:00');
+  });
+
+  it('continues a version whose end has microseconds, sending the exact server boundary', () => {
+    // A valid PostgreSQL boundary, finer than the browser control (milliseconds) can hold.
+    const previous = { ...content, effectiveTo: '2027-01-01T09:30:15.123456+00:00' };
+    const form = { ...profileFormFrom(previous, true), effectiveTo: '2028-01-01T00:00' };
+
+    expect(form.effectiveFrom).toBe('2027-01-01T09:30:15.123');
+    expect(profileSchema.safeParse(form).success).toBe(true);
+    expect(toProfileRequest(form).effectiveFrom).toBe('2027-01-01T09:30:15.123456+00:00');
+  });
+
+  it('round-trips a draft whose boundaries have microseconds', () => {
+    const draft = { ...content, effectiveFrom: '2026-06-01T12:00:30.000001+00:00', effectiveTo: '2027-01-01T09:30:15.123456Z' };
+    const form = profileFormFrom(draft, false);
+
+    expect(profileSchema.safeParse(form).success).toBe(true);
+    expect(toProfileRequest(form)).toEqual(draft);
+  });
+
+  it('sends a boundary the user changed as entered', () => {
+    const draft = { ...content, effectiveTo: '2027-01-01T09:30:15.123456+00:00' };
+    const form = { ...profileFormFrom(draft, false), effectiveTo: '2027-02-01T00:00' };
+
+    expect(toProfileRequest(form).effectiveTo).toBe('2027-02-01T00:00:00Z');
+  });
+
+  it('compares the exact boundaries when both show the same millisecond', () => {
+    const draft = { ...content, effectiveFrom: '2027-01-01T09:30:15.123456Z', effectiveTo: '2027-01-01T09:30:15.1234Z' };
+    const paths = (profileSchema.safeParse(profileFormFrom(draft, false)).error?.issues ?? []).map((issue) => issue.path.join('.'));
+
+    expect(paths).toContain('effectiveTo');
   });
 
   it('rejects KWD amounts entered with USD precision and hold days above 30', () => {

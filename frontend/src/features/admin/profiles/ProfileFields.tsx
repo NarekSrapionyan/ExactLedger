@@ -3,13 +3,14 @@ import { FormInput, FormSection, FormSelect, FormTextarea } from '@/components/f
 import { Switch } from '@/components/ui/Layout';
 import { CURRENCIES, exampleAmount, isCurrency } from '@/lib/money';
 import { accountsOfType, useCurrencyAccounts } from '../useAccounts';
-import { ROUNDING_MODES } from '../validation';
+import { exactBoundaryHint, ROUNDING_MODES } from '../validation';
 import type { ProfileForm } from './profileForm';
 
 /** Identity, rates, rounding, escrow, accounts and validity of a fee profile version. */
 export function ProfileFields({ locked }: { locked: boolean }) {
   const { control } = useFormContext<ProfileForm>();
   const currency = useWatch({ control, name: 'currency' });
+  const [effectiveFrom, effectiveFromExact, effectiveTo, effectiveToExact] = useWatch({ control, name: ['effectiveFrom', 'effectiveFromExact', 'effectiveTo', 'effectiveToExact'] });
   const accounts = useCurrencyAccounts(currency);
   const placeholder = isCurrency(currency) ? exampleAmount(currency) : '';
   const revenue = accountsOfType(accounts.data, 'Revenue');
@@ -68,8 +69,8 @@ export function ProfileFields({ locked }: { locked: boolean }) {
 
       <FormSection title="Validity" description="A half-open UTC interval: from is included, to is excluded. A new version starts where the previous one ends.">
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormInput<ProfileForm> name="effectiveFrom" label="Effective from (UTC)" type="datetime-local" step={1} />
-          <FormInput<ProfileForm> name="effectiveTo" label="Effective to (UTC, excluded)" type="datetime-local" step={1} />
+          <FormInput<ProfileForm> name="effectiveFrom" label="Effective from (UTC)" type="datetime-local" step={1} hint={exactBoundaryHint(effectiveFrom, effectiveFromExact)} />
+          <FormInput<ProfileForm> name="effectiveTo" label="Effective to (UTC, excluded)" type="datetime-local" step={1} hint={exactBoundaryHint(effectiveTo, effectiveToExact)} />
         </div>
         <FormTextarea<ProfileForm> name="sourceNote" label="Source or assumption" maxLength={2000} hint="Where these values come from. Required for audit." />
         <Controller control={control} name="isSynthetic" render={({ field }) => <Switch checked={field.value} onChange={field.onChange} label="Synthetic data" description="Teaching values, not a real fee schedule." />} />

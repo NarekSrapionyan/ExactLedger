@@ -22,8 +22,7 @@ export const noteSchema = (max: number, message: string) => z.string().trim().mi
 
 /**
  * A datetime-local value, interpreted as UTC: "YYYY-MM-DDTHH:mm", optionally with seconds and up
- * to three decimals (what the browser input supports). Seconds matter: the backend publishes a new
- * version only when it starts exactly where the previous one ends, and the mobile app sets seconds.
+ * to three decimals (the most a browser date-time control holds).
  */
 export const utcInstantSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?$/, 'Enter a date and time.');
 
@@ -33,27 +32,95 @@ export function toUtcIso(local: string): string {
 
 const API_INSTANT = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2})$/;
 
-/**
- * An ISO timestamp from the API as a datetime-local value in UTC, keeping every second and
- * fraction ("2026-01-01T00:00", "2026-01-01T09:30:15", "2026-01-01T09:30:15.25"). The fraction is
- * copied as text, never rounded through a number.
- */
-export function toUtcLocal(iso: string): string {
+/** An ISO timestamp as UTC whole seconds and its fraction digits (copied as text), or null. */
+function utcParts(iso: string): { seconds: string; fraction: string } | null {
   const match = API_INSTANT.exec(iso);
   if (!match) {
-    return '';
+    return null;
   }
   const [, wholeSeconds = '', fraction = '', offset = 'Z'] = match;
   const parsed = Date.parse(`${wholeSeconds}${offset}`);
-  if (Number.isNaN(parsed)) {
+  return Number.isNaN(parsed) ? null : { seconds: new Date(parsed).toISOString().slice(0, 19), fraction };
+}
+
+/**
+ * An ISO timestamp from the API as a datetime-local value in UTC ("2026-01-01T00:00",
+ * "2026-01-01T09:30:15", "2026-01-01T09:30:15.123"). Seconds are kept; a fraction is cut to the
+ * milliseconds the control can show. The exact server value is kept separately (see sendBoundary).
+ */
+export function toUtcLocal(iso: string): string {
+  const parts = utcParts(iso);
+  if (!parts) {
     return '';
   }
-  const utc = new Date(parsed).toISOString().slice(0, 19);
-  const digits = fraction.replace(/0+$/, '');
+  const digits = parts.fraction.slice(0, 3).replace(/0+$/, '');
   if (digits) {
-    return `${utc}.${digits}`;
+    return `${parts.seconds}.${digits}`;
   }
-  return utc.endsWith(':00') ? utc.slice(0, 16) : utc;
+  return parts.seconds.endsWith(':00') ? parts.seconds.slice(0, 16) : parts.seconds;
+}
+
+/**
+ * The boundary to send. The backend publishes a version only when it starts exactly where the
+ * previous one ends, and PostgreSQL keeps microseconds, so while the field still shows the server's
+ * boundary the exact server value is sent, whatever precision the browser control has. A boundary
+ * the user changed is sent as entered.
+ */
+export function sendBoundary(local: string, exact: string): string {
+  return exact !== '' && toUtcLocal(exact) === local ? exact : toUtcIso(local);
+}
+
+/** A key that sorts instants at the backend's full precision (100 ns), or null for invalid text. */
+export function instantKey(iso: string): string | null {
+  const parts = utcParts(iso);
+  return parts ? `${parts.seconds}.${parts.fraction.padEnd(7, '0')}` : null;
+}
+
+/** The form fields of an effective period: what each control shows and the exact server value. */
+export interface PeriodFields {
+  effectiveFrom: string;
+  effectiveFromExact: string;
+  effectiveTo: string;
+  effectiveToExact: string;
+}
+
+export const periodSchemaFields = {
+  effectiveFrom: utcInstantSchema,
+  effectiveFromExact: z.string(),
+  effectiveTo: utcInstantSchema,
+  effectiveToExact: z.string(),
+};
+
+export const EMPTY_PERIOD: PeriodFields = { effectiveFrom: '', effectiveFromExact: '', effectiveTo: '', effectiveToExact: '' };
+
+/** The period of saved content, or for a new version one that starts exactly where it ended. */
+export function periodFieldsFrom(content: { effectiveFrom: string; effectiveTo: string }, asNewVersion: boolean): PeriodFields {
+  const from = asNewVersion ? content.effectiveTo : content.effectiveFrom;
+  const to = asNewVersion ? '' : content.effectiveTo;
+  return { effectiveFrom: toUtcLocal(from), effectiveFromExact: from, effectiveTo: to ? toUtcLocal(to) : '', effectiveToExact: to };
+}
+
+export function periodRequest(period: PeriodFields): { effectiveFrom: string; effectiveTo: string } {
+  return { effectiveFrom: sendBoundary(period.effectiveFrom, period.effectiveFromExact), effectiveTo: sendBoundary(period.effectiveTo, period.effectiveToExact) };
+}
+
+/** Adds an issue when the end is not after the start, comparing the boundaries that will be sent. */
+export function checkPeriod(context: z.RefinementCtx, period: PeriodFields): void {
+  const { effectiveFrom, effectiveTo } = periodRequest(period);
+  const from = instantKey(effectiveFrom);
+  const to = instantKey(effectiveTo);
+  if (from !== null && to !== null && from >= to) {
+    context.addIssue({ code: 'custom', path: ['effectiveTo'], message: 'The end must be after the start.' });
+  }
+}
+
+/** A hint under a date field whose server value is finer than the control can show. */
+export function exactBoundaryHint(local: string, exact: string): string | undefined {
+  const parts = utcParts(exact);
+  if (!parts || parts.fraction.replace(/0+$/, '').length <= 3 || toUtcLocal(exact) !== local) {
+    return undefined;
+  }
+  return `Kept exactly as ${parts.seconds.replace('T', ' ')}.${parts.fraction.replace(/0+$/, '')} UTC unless you change it.`;
 }
 
 /**

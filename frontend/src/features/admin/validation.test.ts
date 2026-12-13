@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toUtcIso, toUtcLocal, utcInstantSchema } from './validation';
+import { exactBoundaryHint, instantKey, sendBoundary, toUtcIso, toUtcLocal, utcInstantSchema } from './validation';
 
 describe('effective-period instants', () => {
   it('keeps seconds and fractions from the API exactly', () => {
@@ -23,6 +23,34 @@ describe('effective-period instants', () => {
       expect(utcInstantSchema.safeParse(value).success).toBe(true);
     }
     expect(utcInstantSchema.safeParse('2027-01-01').success).toBe(false);
+  });
+
+  it('shows a microsecond boundary to the millisecond, which the control and the schema accept', () => {
+    const shown = toUtcLocal('2027-01-01T09:30:15.123456Z');
+
+    expect(shown).toBe('2027-01-01T09:30:15.123');
+    expect(utcInstantSchema.safeParse(shown).success).toBe(true);
+  });
+
+  it('sends the exact server boundary while the field still shows it', () => {
+    const exact = '2027-01-01T09:30:15.123456Z';
+
+    expect(sendBoundary(toUtcLocal(exact), exact)).toBe(exact);
+    expect(sendBoundary('2027-01-01T09:30:16', exact)).toBe('2027-01-01T09:30:16Z');
+    expect(sendBoundary('2027-01-01T09:30', '')).toBe('2027-01-01T09:30:00Z');
+  });
+
+  it('orders instants at full precision, whatever their offset', () => {
+    expect(instantKey('2027-01-01T09:30:15.1234Z')! < instantKey('2027-01-01T09:30:15.123456Z')!).toBe(true);
+    expect(instantKey('2027-01-01T13:30:15.5+04:00')).toBe(instantKey('2027-01-01T09:30:15.5000000Z'));
+  });
+
+  it('explains when a field keeps a boundary finer than it shows', () => {
+    const exact = '2027-01-01T09:30:15.123456Z';
+
+    expect(exactBoundaryHint('2027-01-01T09:30:15.123', exact)).toBe('Kept exactly as 2027-01-01 09:30:15.123456 UTC unless you change it.');
+    expect(exactBoundaryHint('2027-01-01T10:00', exact)).toBeUndefined();
+    expect(exactBoundaryHint('2027-01-01T09:30:15', '2027-01-01T09:30:15Z')).toBeUndefined();
   });
 
   it('returns an empty value for text that is not an API timestamp', () => {

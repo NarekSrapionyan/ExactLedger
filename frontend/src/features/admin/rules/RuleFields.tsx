@@ -6,13 +6,14 @@ import { Card } from '@/components/ui/Card';
 import { Switch } from '@/components/ui/Layout';
 import { CURRENCIES } from '@/lib/money';
 import { accountsOfType, useCurrencyAccounts } from '../useAccounts';
-import { ROUNDING_MODES } from '../validation';
+import { exactBoundaryHint, ROUNDING_MODES } from '../validation';
 import { emptyRuleFixture, type RuleForm } from './ruleForm';
 
 /** All fields of a regional rule version, including its worked examples. */
 export function RuleFields({ locked }: { locked: boolean }) {
   const { control } = useFormContext<RuleForm>();
   const currency = useWatch({ control, name: 'currency' });
+  const [effectiveFrom, effectiveFromExact, effectiveTo, effectiveToExact] = useWatch({ control, name: ['effectiveFrom', 'effectiveFromExact', 'effectiveTo', 'effectiveToExact'] });
   const regions = useGetV1Regions();
   const types = useGetV1DeductionTypes();
   const accounts = useCurrencyAccounts(currency);
@@ -54,8 +55,8 @@ export function RuleFields({ locked }: { locked: boolean }) {
         </FormSection>
         <FormSection title="Validity" description="Half-open UTC interval. Published rules of a region may not overlap.">
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormInput<RuleForm> name="effectiveFrom" label="Effective from (UTC)" type="datetime-local" step={1} />
-            <FormInput<RuleForm> name="effectiveTo" label="Effective to (UTC, excluded)" type="datetime-local" step={1} />
+            <FormInput<RuleForm> name="effectiveFrom" label="Effective from (UTC)" type="datetime-local" step={1} hint={exactBoundaryHint(effectiveFrom, effectiveFromExact)} />
+            <FormInput<RuleForm> name="effectiveTo" label="Effective to (UTC, excluded)" type="datetime-local" step={1} hint={exactBoundaryHint(effectiveTo, effectiveToExact)} />
           </div>
           <FormTextarea<RuleForm> name="sourceNote" label="Source or assumption" maxLength={2000} />
           <Controller control={control} name="isSynthetic" render={({ field }) => <Switch checked={field.value} onChange={field.onChange} label="Synthetic data" description="Teaching values, not a legal rate." />} />

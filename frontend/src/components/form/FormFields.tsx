@@ -1,5 +1,5 @@
 import type { InputHTMLAttributes, ReactNode } from 'react';
-import { useFormContext, type FieldValues, type Path } from 'react-hook-form';
+import { Controller, useFormContext, type FieldValues, type Path } from 'react-hook-form';
 import { Field, Input, Select, Textarea } from '../ui/Field';
 
 interface BaseProps<T extends FieldValues> {
@@ -32,16 +32,35 @@ export function FormInput<T extends FieldValues>({
   );
 }
 
-/** A select bound to the surrounding form. */
+/**
+ * A select bound to the surrounding form. It is controlled, so options that load after the form
+ * was filled (accounts, regions) still show the form's value instead of the placeholder.
+ */
 export function FormSelect<T extends FieldValues>({ name, label, hint, className, children, disabled }: BaseProps<T> & { children: ReactNode; disabled?: boolean }) {
-  const { register } = useFormContext<T>();
+  const { control } = useFormContext<T>();
   const error = useFieldError<T>(name);
   return (
     <Field label={label} error={error} hint={hint} className={className}>
       {({ id, describedBy, invalid }) => (
-        <Select id={id} aria-describedby={describedBy} invalid={invalid} disabled={disabled} {...register(name)}>
-          {children}
-        </Select>
+        <Controller
+          control={control}
+          name={name}
+          render={({ field }) => (
+            <Select
+              id={id}
+              aria-describedby={describedBy}
+              invalid={invalid}
+              disabled={disabled}
+              name={field.name}
+              ref={field.ref}
+              value={typeof field.value === 'string' ? field.value : ''}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+            >
+              {children}
+            </Select>
+          )}
+        />
       )}
     </Field>
   );

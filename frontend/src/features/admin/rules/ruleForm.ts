@@ -3,7 +3,7 @@ import type { RuleRequest } from '@/api/generated/model';
 import { percentToRateUnits, rateUnitsToPercent } from '@/lib/format';
 import { CURRENCIES, exampleAmount, isCurrency } from '@/lib/money';
 import { newGuid } from '@/lib/ids';
-import { checkAmounts, codeSchema, guidSchema, noteSchema, percentSchema, toUtcIso, toUtcLocal, utcInstantSchema } from '../validation';
+import { checkAmounts, checkPeriod, codeSchema, EMPTY_PERIOD, guidSchema, noteSchema, percentSchema, periodFieldsFrom, periodRequest, periodSchemaFields } from '../validation';
 
 /** Mirrors DeductionRule.Validate: Gross base only, sequence 1–1000, Payable beneficiary account. */
 export const ruleSchema = z
@@ -17,8 +17,7 @@ export const ruleSchema = z
     beneficiaryAccountId: guidSchema,
     currency: z.enum(CURRENCIES, 'Choose USD, JPY or KWD.'),
     roundingMode: z.enum(['HalfEven', 'HalfAwayFromZero', 'TowardZero']),
-    effectiveFrom: utcInstantSchema,
-    effectiveTo: utcInstantSchema,
+    ...periodSchemaFields,
     sourceNote: noteSchema(2000, 'Explain the source or assumption of this rate.'),
     isSynthetic: z.boolean(),
     fixtures: z
@@ -33,9 +32,7 @@ export const ruleSchema = z
         { path: ['fixtures', index, 'expectedDeduction'], value: fixture.expectedDeduction },
       ]);
     });
-    if (value.effectiveFrom >= value.effectiveTo) {
-      context.addIssue({ code: 'custom', path: ['effectiveTo'], message: 'The end must be after the start.' });
-    }
+    checkPeriod(context, value);
   });
 
 export type RuleForm = z.infer<typeof ruleSchema>;
@@ -47,7 +44,7 @@ export function emptyRuleFixture(currency: string): RuleForm['fixtures'][number]
 export function newRuleForm(): RuleForm {
   return {
     ruleId: newGuid(), version: '1', regionCode: '', deductionTypeCode: '', ratePercent: '0', sequence: '1',
-    beneficiaryAccountId: '', currency: 'USD', roundingMode: 'HalfEven', effectiveFrom: '', effectiveTo: '',
+    beneficiaryAccountId: '', currency: 'USD', roundingMode: 'HalfEven', ...EMPTY_PERIOD,
     sourceNote: '', isSynthetic: true, fixtures: [emptyRuleFixture('USD')],
   };
 }
@@ -63,8 +60,7 @@ export function ruleFormFrom(content: RuleRequest, asNewVersion: boolean): RuleF
     beneficiaryAccountId: content.beneficiaryAccountId,
     currency: isCurrency(content.currency) ? content.currency : 'USD',
     roundingMode: content.roundingMode as RuleForm['roundingMode'],
-    effectiveFrom: toUtcLocal(asNewVersion ? content.effectiveTo : content.effectiveFrom),
-    effectiveTo: asNewVersion ? '' : toUtcLocal(content.effectiveTo),
+    ...periodFieldsFrom(content, asNewVersion),
     sourceNote: content.sourceNote,
     isSynthetic: content.isSynthetic,
     fixtures: content.fixtures.map((fixture) => ({ note: fixture.note, gross: fixture.gross.amount, expectedDeduction: fixture.expectedDeduction.amount })),
@@ -84,8 +80,7 @@ export function toRuleRequest(form: RuleForm): RuleRequest {
     beneficiaryAccountId: form.beneficiaryAccountId,
     currency: form.currency,
     roundingMode: form.roundingMode,
-    effectiveFrom: toUtcIso(form.effectiveFrom),
-    effectiveTo: toUtcIso(form.effectiveTo),
+    ...periodRequest(form),
     sourceNote: form.sourceNote.trim(),
     isSynthetic: form.isSynthetic,
     fixtures: form.fixtures.map((fixture) => ({ note: fixture.note.trim(), gross: money(fixture.gross), expectedDeduction: money(fixture.expectedDeduction) })),
