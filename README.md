@@ -1,122 +1,106 @@
 # ExactLedger
 
-**Micro-billing and multi-party fee settlement with exact monetary arithmetic and double-entry accounting.**
+Marketplace billing and multi-party settlement with exact money calculations and double-entry accounting.
 
-ExactLedger models how a marketplace distributes a captured payment between sellers, affiliates, fee recipients, and escrow accounts. It applies versioned regional deductions and corporate fee policies, records balanced journal entries, and groups payable amounts into daily clearing batches.
+ExactLedger splits payments between sellers, affiliates and fee recipients, applies versioned regional deductions and fee policies, manages escrow and refunds, and prepares daily payout batches. Web and iOS use the same authenticated REST API.
 
-The project combines a C# backend, a React Web client, and a SwiftUI iOS client in one repository. It is an educational financial accounting MVP: bank statements and confirmation are simulated; no real money is transferred.
+This is an educational financial accounting MVP. Bank statements and payment confirmation are simulated; the application does not transfer real money.
 
 ## Core capabilities
 
-- **Exact payment splits.** Integer minor units and deterministic allocation rules preserve every cent across USD, JPY, and KWD. API money amounts use decimal strings.
-- **Double-entry ledger.** Each posted journal balances. Database constraints and immutable posting history protect accounting records.
-- **Versioned financial policies.** Regional deductions, corporate commissions, processor fees, floors/caps, and escrow settings are validated against expected-result fixtures before publication. Settlements retain the configuration used at posting time.
-- **Escrow and refunds.** Due escrow releases and eligible full refunds follow explicit accounting rules and safe retry behavior.
-- **Daily clearing.** Scheduled or manually triggered cuts freeze payout instructions per currency. CSV export and simulated bank reconciliation distinguish reserved funds from confirmed payouts.
-- **Traceable financial records.** Settlement calculation traces, balances, statements, journal reports, and immutable CSV exports support verification. Export metadata includes record counts, totals, and SHA-256 checksums.
-- **Controlled access.** Authenticated API operations enforce Finance, Configuration Administrator, Payee, Auditor, Integrator, and Scheduler permissions, including own-party access and transactional audit records.
+| Area | Capabilities |
+| --- | --- |
+| Payment distribution | Deterministic splits between sellers, affiliates and fee recipients, with exact rounding and allocation |
+| Financial policies | Versioned regional deductions, corporate fees, processor charges and escrow terms |
+| Accounting | Balanced double-entry journals, immutable posted history and separate currency ledgers |
+| Escrow and refunds | Held funds, due releases and eligible full refunds with safe retries |
+| Clearing | Daily or manual payout batches, CSV exports and simulated bank reconciliation |
+| Reporting | Balances, statements, journal and account registers, settlement traces and audit history |
+| Access control | JWT authentication with role, client and participant permissions |
 
 ## Architecture
 
-The backend owns all financial calculations, authorization, transactions, and persistence. Clients consume its REST API and display exact server-provided monetary values.
+The backend is the source of truth for financial calculations, authorization and accounting records. Web and iOS consume the same REST API and present results according to the signed-in user's permissions.
 
-```text
-SwiftUI iOS client       React Web client
-         \                 /
-          Authenticated REST API
-                    |
-          Application use cases
-                    |
-       Domain rules and exact arithmetic
-                    |
-     Infrastructure / PostgreSQL ledger
+```mermaid
+flowchart TD
+    Web[React Web] --> API[ASP.NET Core REST API]
+    Mobile[SwiftUI iOS] --> API
+    API --> Application[Application use cases]
+    Workers[Clearing and escrow workers] --> Application
+    Application --> Domain[Domain rules and exact arithmetic]
+    Application --> Ports[Persistence and integration ports]
+    Infrastructure[Infrastructure adapters] -. implement .-> Ports
+    Infrastructure --> Database[(PostgreSQL)]
 ```
 
-Within the backend, Domain contains the financial model, Application coordinates use cases through explicit ports, Infrastructure implements persistence and external adapters, and API exposes authenticated endpoints. Clearing and escrow workers execute backend operations through the same accounting rules.
+The backend follows a layered architecture:
+
+- **Domain** defines money, allocation, settlement and ledger rules.
+- **Application** coordinates use cases and defines interfaces for persistence and integrations.
+- **Infrastructure** implements database access, authentication support and external adapters.
+- **API** exposes authenticated HTTP endpoints and composes the application.
+
+Clearing and escrow workers use the same application operations as manually triggered workflows. The clients keep settlement business calculations on the server.
+
+## Financial integrity
+
+Money is stored as integer minor units and exchanged as decimal strings in API requests and responses. USD, JPY and KWD have separate ledgers and retain their respective precision.
+
+Posted journals must balance. Database permissions and constraints protect finalized accounting history, while settlements retain the configuration used at posting time. Calculation traces, audit records and checksummed CSV exports support verification and reconciliation.
 
 ## Technology stack
 
 | Area | Technologies |
 | --- | --- |
-| Backend | C# 14, .NET 10, ASP.NET Core, REST, OpenAPI, JWT authentication |
-| Persistence | PostgreSQL 17, Entity Framework Core, Npgsql, database migrations and ledger constraints |
-| Mobile | Swift, SwiftUI, Alamofire, Keychain, Swift Testing, Xcode |
-| Web | React 18, TypeScript (strict), Vite, Tailwind CSS, React Router, TanStack Query, OpenAPI-generated client (Orval), React Hook Form and Zod |
-| Testing | xUnit, ASP.NET Core integration tests, Testcontainers for PostgreSQL, Roslyn architecture checks, Coverlet; Vitest and React Testing Library for Web |
-| Development and CI | Docker Compose, GitHub Actions, locked NuGet and npm dependencies, pinned .NET SDK, Node.js 22 |
+| Backend | C# 14, .NET 10, ASP.NET Core, REST, OpenAPI and Swagger UI |
+| Persistence | PostgreSQL 17, Entity Framework Core, Npgsql and schema migrations |
+| Web | React 18, TypeScript, Vite, Tailwind CSS, React Router and TanStack Query |
+| Web API integration | OpenAPI-generated client, Axios, React Hook Form and Zod |
+| Mobile | Swift, SwiftUI, Alamofire and Keychain |
+| Authentication | JWT bearer tokens and role-based authorization |
+| Testing | xUnit, Testcontainers, architecture checks, Vitest, React Testing Library and Swift Testing |
+| Delivery | Docker Compose and GitHub Actions |
 
 ## Repository structure
 
 ```text
 ExactLedger/
-├── backend/
-│   ├── src/                # Domain, Application, Infrastructure, API
-│   ├── tests/              # Domain, architecture, integration tests
-│   ├── docs/               # Architecture decisions, contracts, runbooks
-│   ├── scripts/            # Coverage, environment and delivery checks
-│   └── compose.yaml        # PostgreSQL, migrations, identity seed, API
-├── frontend/               # React Web client: source, tests, docs, design references
-├── mobile/                 # iOS workspace; application delivered in PR #34
-├── .github/workflows/      # Backend and Web CI workflows
-└── README.md
+├── backend/       API, domain logic, persistence, tests and backend documentation
+├── frontend/      React application, tests and Web documentation
+├── mobile/        SwiftUI application, tests and iOS documentation
+├── .github/       CI workflows and repository configuration
+└── README.md      Project overview
 ```
 
-Each application keeps its source, dependencies, tests, and application-specific configuration in its own directory. See the [Backend](backend/README.md), [Mobile](mobile/README.md), and [Web](frontend/README.md) guides.
+## Application guides
 
-## Getting started
+Setup, configuration, startup, shutdown and test commands are documented separately for each application:
 
-### Backend
+| Guide | Contents |
+| --- | --- |
+| [Backend](backend/README.md) | Docker environment, API and Swagger, database, demo accounts and .NET tests |
+| [Frontend](frontend/README.md) | Web setup, API connection, development commands and deployment |
+| [Mobile](mobile/README.md) | Xcode setup, HTTPS connection, simulator/device configuration and tests |
 
-Install the .NET SDK pinned in `backend/global.json`. Docker with Compose is needed for the documented PostgreSQL environment and database integration tests.
+For local Web development, start with the Backend guide, then the Frontend guide. For iOS, follow the Mobile guide's HTTPS setup.
 
-Run .NET and Compose commands from `backend/`:
+## Quality and verification
 
-```sh
-cd backend
-dotnet restore ExactLedger.sln --locked-mode
-dotnet build ExactLedger.sln --configuration Release --no-restore
-dotnet test ExactLedger.sln --configuration Release --no-build --filter "Category!=PostgreSQL"
-```
+Backend checks cover financial rules, architecture boundaries, API behavior and PostgreSQL integration. Web tests cover client behavior and components, with generated API client checks. Mobile tests cover shared application logic and API contracts, alongside Debug and Release simulator builds.
 
-Follow the [local database and API setup](backend/docs/development/local-docker.md) to configure and start the application. Copy `backend/.env.example` to `backend/.env` and set local values as described in that guide. Credentials and tokens must stay outside source control.
+GitHub Actions runs the application checks on pull requests and branch updates. Manual role-based acceptance testing complements automated verification.
 
-The [authentication guide](backend/docs/development/authentication.md) explains provisioned test identities and API access. Account self-registration is outside the current MVP scope.
+## Scope
 
-### Mobile
+The project implements an educational settlement MVP with Web and iOS clients. Bank statements and payout confirmation are simulated. Production banking integrations, foreign exchange, partial refunds, chargebacks and production availability guarantees are outside the current scope.
 
-The SwiftUI application is delivered separately in [PR #34](https://github.com/NarekSrapionyan/ExactLedger/pull/34), with all application code and tests under `mobile/`. Building iOS requires macOS and Xcode. Its setup guide covers the HTTPS API address, provisioned accounts, simulator/device networking, and test commands.
-
-### Web
-
-The React Web client covers every role: Finance operators, Auditors, Configuration Administrators, Integrators, Payees and the Scheduler. It needs Node.js 22.13 or later and a running API; by default it uses the Compose API on `http://localhost:8080`:
-
-```sh
-cd frontend
-npm ci
-cp .env.example .env.local   # PowerShell: Copy-Item .env.example .env.local
-npm run dev
-```
-
-Open <http://localhost:5173> and sign in with a provisioned account. The [Web guide](frontend/README.md) covers configuration, production hosting and the page map; the [user guide](frontend/docs/user-guide.md) explains each role's workflows.
-
-## Verification
-
-Backend CI restores locked dependencies, builds with warnings as errors, runs tests on Linux and Windows, enforces Domain coverage, and checks the Docker Compose environment. Linux includes PostgreSQL integration tests; Windows runs the tests that do not require Linux containers.
-
-Web CI installs locked npm dependencies, checks that the generated API client matches the committed OpenAPI document, then lints, tests and builds the client. The Mobile PR adds a separate workflow for Swift tests and Debug/Release iOS Simulator builds. Automated checks complement the live Finance/Admin/Payee acceptance journeys and UI/accessibility QA.
-
-## Documentation
+## Further documentation
 
 - [Architecture decisions](backend/docs/architecture/)
-- [Database and persistence](backend/docs/development/database.md)
+- [Database and migrations](backend/docs/development/database.md)
 - [Financial configuration](backend/docs/development/knowledge-configuration.md)
-- [Settlements and calculation traces](backend/docs/development/settlements.md)
-- [Clearing and simulated reconciliation](backend/docs/development/clearing.md)
-- [Reports and CSV exports](backend/docs/development/reports.md)
-- [Backend delivery runbook](backend/docs/development/delivery-runbook.md)
-- [Automation and PRP routes](backend/docs/development/automation-and-contracts.md)
-- [Web client guide](frontend/README.md) and [user guide](frontend/docs/user-guide.md)
-
-## Project scope
-
-The backend implements the educational settlement MVP, and the React Web client covers its workflows for every role. Mobile integration is under review. Production bank/PSP connectivity, foreign exchange, partial refunds, chargebacks, and production availability guarantees are outside the current scope.
+- [Settlements](backend/docs/development/settlements.md), [clearing](backend/docs/development/clearing.md) and [reports](backend/docs/development/reports.md)
+- [Web user guide](frontend/docs/user-guide.md)
+- [Mobile implementation guide](mobile/docs/implementation.md)
+- [Backend demonstration and delivery runbook](backend/docs/development/delivery-runbook.md)
