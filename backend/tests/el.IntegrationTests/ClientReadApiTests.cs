@@ -67,8 +67,8 @@ public sealed class ClientReadApiTests(PostgreSqlFixture database)
     {
         await using var host = await IdentityApiHost.CreateAsync(database);
         var profile = await PublishProfileAsync(host, escrow: true);
-        var due = await SubmitAsync(host, profile, "MKT-DUE", Today.AddDays(-10));
-        var future = await SubmitAsync(host, profile, "MKT-FUTURE", Today.AddDays(-1));
+        var due = await SubmitAsync(host, profile, "MKT-DUE", Today.AddDays(-10), "read-due");
+        var future = await SubmitAsync(host, profile, "MKT-FUTURE", Today.AddDays(-1), "read-future");
         var foreign = future.Input with { TradeId = "MKT-FOREIGN", Beneficiaries = [new("seller", SyntheticSeed.SellerTwo.Id.Value, "Remainder", 0, 0)] };
         using var posted = await SendAsync(host, "integrator", HttpMethod.Post, "/v1/settlements", foreign, "foreign-read");
         posted.EnsureSuccessStatusCode();
@@ -107,8 +107,8 @@ public sealed class ClientReadApiTests(PostgreSqlFixture database)
     {
         await using var host = await IdentityApiHost.CreateAsync(database);
         var profile = await PublishProfileAsync(host, escrow: false);
-        await SubmitAsync(host, profile, "MKT-COUNT-1", Today);
-        await SubmitAsync(host, profile, "MKT-COUNT-2", Today);
+        await SubmitAsync(host, profile, "MKT-COUNT-1", Today, "read-count-1");
+        await SubmitAsync(host, profile, "MKT-COUNT-2", Today, "read-count-2");
         using var settlements = await host.GetAsAsync("finance", "/v1/settlements?limit=1");
         var page = (await settlements.Content.ReadFromJsonAsync<SettlementPageResponse>(Json))!;
         Assert.Single(page.Items);

@@ -37,7 +37,8 @@ public sealed class JournalPersistenceTests(PostgreSqlFixture database)
                 "20261121200926_SettlementRefunds",
                 "20261122100000_ClearingBatches",
                 "20261124170000_ReportExports",
-                "20261124180700_BackendAcceptanceContracts"
+                "20261124180700_BackendAcceptanceContracts",
+                "20261213000000_AccountRegisterExports"
             },
             await context.Database.GetAppliedMigrationsAsync());
 
