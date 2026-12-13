@@ -20,6 +20,30 @@ React Testing Library.
 
 ## Run it
 
+### Quick start after initial setup
+
+Start Docker Desktop. In one terminal, run from the repository root:
+
+```sh
+cd backend
+docker compose --profile app up --build -d
+```
+
+In a second terminal:
+
+```sh
+cd frontend
+npm run dev
+```
+
+Open the Web app at <http://localhost:5173> and Swagger UI at <http://localhost:8080/swagger>.
+The containers run in the background; keep the frontend terminal open and press Ctrl+C to stop it.
+If dependencies are missing, run `npm ci` once in `frontend/` before starting it.
+Sign in with a provisioned username such as `finance` or `demo-admin` and the `SEED_PASSWORD`
+from `backend/.env`. The API's Swagger UI is served only in Development.
+
+### Initial setup
+
 You need Node.js 22.13 or later and a running ExactLedger API.
 
 **1. Start the API.** From `../backend`, follow the
