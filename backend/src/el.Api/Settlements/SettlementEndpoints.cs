@@ -1,3 +1,5 @@
+using el.Application.Queries;
+using System.Globalization;
 using el.Api.Authentication;
 using el.Api.Errors;
 using el.Api.Knowledge;
@@ -43,7 +45,7 @@ public sealed record SettlementListItemResponse(Guid Id, DateTimeOffset PostedAt
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ClientId,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? TradeId,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OwnAllocationResponse>? Allocations);
-public sealed record SettlementPageResponse(IReadOnlyList<SettlementListItemResponse> Items, int Offset, int Limit, bool HasMore);
+public sealed record SettlementPageResponse(IReadOnlyList<SettlementListItemResponse> Items, int Offset, int Limit, bool HasMore, long TotalCount = 0);
 
 public static class SettlementEndpoints
 {
@@ -75,7 +77,7 @@ public static class SettlementEndpoints
 
     /// <summary>List recent settlements with server-side client/Payee isolation (up to 100 per page).</summary>
     public static async Task<IResult> ListAsync(string? currency, int? offset, int? limit, HttpContext context,
-        ISettlementQueries queries, CancellationToken ct)
+        ISettlementQueries queries, IClientReadQueries metadata, CancellationToken ct)
     {
         var start = offset ?? 0; var count = limit ?? 50;
         if (start < 0 || count is < 1 or > 100 || (currency is not null && currency is not ("USD" or "JPY" or "KWD")))
@@ -93,7 +95,9 @@ public static class SettlementEndpoints
                 full ? Money.FromMinorUnits(s.GrossMinor, code) : null, full ? s.ClientId : null, full ? s.TradeId : null,
                 full ? null : s.OwnAllocations.Select(a => new OwnAllocationResponse(a.Component, Money.FromMinorUnits(a.AmountMinor, code))).ToArray());
         }).ToArray();
-        return Results.Ok(new SettlementPageResponse(items, start, count, rows.Count > count));
+        var total = await metadata.SettlementCountAsync(scope, currency, ct);
+        context.Response.Headers["X-Total-Count"] = total.ToString(CultureInfo.InvariantCulture);
+        return Results.Ok(new SettlementPageResponse(items, start, count, rows.Count > count, total));
     }
 
     /// <summary>Settle a captured trade atomically. Idempotency-Key is required; identical retries return the original 201 result.</summary>

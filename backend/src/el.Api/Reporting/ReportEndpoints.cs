@@ -36,7 +36,7 @@ public static class ReportEndpoints
         ReadAsync("payee-statement", currency, id, from, to, null, null, offset, limit, context, service, ct);
 
     /// <summary>Read a filtered report. Finance/Auditor read ledger reports; Payees read only their party's balances, statement and instructions.</summary>
-    /// <remarks>Kinds: account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.</remarks>
+    /// <remarks>Kinds: account-register, account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.</remarks>
     public static async Task<IResult> ReadAsync(string kind, string? currency, Guid? partyId, DateOnly? from, DateOnly? to,
         long? cutSequence, Guid? batchId, int? offset, int? limit, HttpContext context, ReportService service, CancellationToken ct)
     {
@@ -51,7 +51,7 @@ public static class ReportEndpoints
     }
 
     /// <summary>Freeze a complete CSV report. Idempotency-Key retries return the original artifact, timestamp and hash.</summary>
-    /// <remarks>Kinds: account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.</remarks>
+    /// <remarks>Kinds: account-register, account-balances, trial-balance, journal-register, payee-statement, payout-instructions, batch-summary.</remarks>
     public static async Task<IResult> ExportAsync(string kind, ReportFilter request, HttpContext context, ReportService service, CancellationToken ct)
     {
         var filter = Scope(kind, request, context);

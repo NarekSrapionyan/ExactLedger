@@ -22,6 +22,8 @@ For captured-trade settlement, exact calculation trace and safe retries, see the
 
 For financial reports and immutable CSV downloads, see the [reporting guide](docs/development/reports.md).
 
+For participant/actor names, escrow filters and counts, paged totals, and account-register CSVs, see the [client read contracts](docs/development/client-read-contracts.md).
+
 For a repeatable backend demonstration, backup/restore and performance checks, follow the [delivery runbook](docs/development/delivery-runbook.md).
 
 For mobile dashboard lists, Admin participant setup and refund reasons, see the [backend acceptance contracts](docs/development/backend-acceptance.md).

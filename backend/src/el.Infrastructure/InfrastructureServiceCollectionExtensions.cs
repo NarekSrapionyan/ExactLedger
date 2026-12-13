@@ -10,6 +10,7 @@ using el.Application.Knowledge;
 using el.Application.Settlements;
 using el.Application.Clearing;
 using el.Application.Reporting;
+using el.Application.Queries;
 
 namespace el.Infrastructure;
 
@@ -54,6 +55,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<KnowledgeService>();
         services.AddScoped<ISettlementStore, SettlementStore>();
         services.AddScoped<ISettlementQueries, SettlementQueries>();
+        services.AddScoped<IClientReadQueries, ClientReadQueries>();
         services.AddScoped<IPartyProvisioningStore, PartyProvisioningStore>();
         services.AddScoped<PartyProvisioningService>();
         services.AddSingleton<ISettlementCodec, SettlementCodec>();

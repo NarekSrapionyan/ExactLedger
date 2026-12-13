@@ -33,6 +33,9 @@ public static class ReportDefinitions
             ["id", "event", "postedAtUtc", "journalEntryId", "accountId", "accountType", "partyId", "currency", "debit", "credit", "grossAllocation", "deductions", "heldEscrow", "releasedEscrow", "reserved", "confirmedPayouts"],
             ["debit", "credit", "grossAllocation", "deductions", "heldEscrow", "releasedEscrow", "reserved", "confirmedPayouts"],
             ["grossAllocation", "deductions", "heldEscrow", "releasedEscrow", "reserved", "confirmedPayouts"], false),
+        "account-register" => new(
+            ["accountId", "code", "accountType", "normalSide", "currency", "openingBalance", "debit", "credit", "closingBalance"],
+            ["openingBalance", "debit", "credit", "closingBalance"], ["debit", "credit"], true),
         "account-balances" => new(
             ["accountId", "partyId", "accountType", "currency", "debit", "credit", "balance", "reserved", "available"],
             ["debit", "credit", "balance", "reserved", "available"], ["debit", "credit", "reserved"], false),
