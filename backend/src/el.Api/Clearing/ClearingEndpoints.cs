@@ -1,3 +1,4 @@
+using el.Application.Queries;
 using System.Globalization;
 using el.Api.Errors;
 using el.Api.Ledger;
@@ -52,7 +53,7 @@ public static class ClearingEndpoints
     }
 
     /// <summary>List batches, newest business date first (up to 100 per page).</summary>
-    public static async Task<IResult> ListAsync(int? offset, int? limit, HttpContext context, ClearingService service, CancellationToken ct)
+    public static async Task<IResult> ListAsync(int? offset, int? limit, HttpContext context, ClearingService service, IClientReadQueries metadata, CancellationToken ct)
     {
         var start = offset ?? 0;
         var count = limit ?? 50;
@@ -63,6 +64,7 @@ public static class ClearingEndpoints
             { ["pagination"] = ["Offset must be non-negative; limit must be 1 to 100."] });
         }
 
+        context.Response.Headers["X-Total-Count"] = (await metadata.BatchCountAsync(ct)).ToString(CultureInfo.InvariantCulture);
         return Results.Ok((await service.ListAsync(start, count, ct)).Select(ToResponse).ToArray());
     }
 
