@@ -10,7 +10,7 @@ dotnet build ExactLedger.sln --configuration Release --no-restore
 dotnet test ExactLedger.sln --configuration Release --no-build --filter "Category!=PostgreSQL"
 ```
 
-Run the full test suite with Docker available to include PostgreSQL integration tests. See the [repository overview](../README.md) for the Mobile and future Web clients.
+Run the full test suite with Docker available to include PostgreSQL integration tests. See the [repository overview](../README.md) for the Web and Mobile clients.
 
 ExactLedger is a billing and settlement engine for marketplaces, featuring precise multi-party payment splits, double-entry accounting, configurable fees, escrow, refunds, and automated reconciliation.
 
