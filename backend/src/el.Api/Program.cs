@@ -10,6 +10,7 @@ using el.Api.Knowledge;
 using el.Api.Settlements;
 using el.Api.Clearing;
 using el.Api.Reporting;
+using el.Api.Queries;
 
 var seedIdentities = args.Contains("--seed-identities", StringComparer.Ordinal);
 var hostArguments = args.Where(argument => argument != "--seed-identities").ToArray();
@@ -86,6 +87,7 @@ app.MapIdentityEndpoints();
 app.MapLedgerEndpoints();
 app.MapKnowledgeEndpoints();
 app.MapPartyEndpoints();
+app.MapDisplayNameEndpoints();
 app.MapSettlementEndpoints();
 app.MapEscrowEndpoints();
 app.MapRefundEndpoints();

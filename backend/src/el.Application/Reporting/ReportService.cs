@@ -16,6 +16,8 @@ public sealed class ReportService(IReportStore store, IUnitOfWork unitOfWork,
     {
         var definition = ReportDefinitions.Get(kind);
         Validate(filter);
+        if (kind == "account-register" && (filter.PartyId is not null || filter.CutSequence is not null || filter.BatchId is not null))
+            throw new ReportException(400, "INVALID_REPORT_FILTER");
         var raw = await store.ReadAsync(kind, filter, ct);
         if (raw.Count > ReportDefinitions.MaximumRows) throw new ReportException(400, "REPORT_TOO_LARGE");
         var totals = raw.GroupBy(row => row["currency"], StringComparer.Ordinal).OrderBy(group => group.Key, StringComparer.Ordinal)
@@ -33,6 +35,8 @@ public sealed class ReportService(IReportStore store, IUnitOfWork unitOfWork,
     {
         ReportDefinitions.Get(kind);
         Validate(filter);
+        if (kind == "account-register" && (filter.PartyId is not null || filter.CutSequence is not null || filter.BatchId is not null))
+            throw new ReportException(400, "INVALID_REPORT_FILTER");
         if (string.IsNullOrWhiteSpace(key) || key.Length > 128 || key.Any(char.IsControl))
             throw new ReportException(400, "INVALID_IDEMPOTENCY_KEY");
         // Every field has a validated, newline-free canonical form; no serializer dependency in Application.

@@ -1,3 +1,5 @@
+using System.Globalization;
+using el.Domain.Ledger;
 using System.Text.Json;
 using el.Application.Reporting;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +30,26 @@ internal sealed class ReportStore(ExactLedgerDbContext db) : IReportStore
 {
     public async Task<IReadOnlyList<IReadOnlyDictionary<string, string>>> ReadAsync(string kind, ReportFilter filter, CancellationToken ct)
     {
+        if (kind == "account-register")
+        {
+            var accounts = await new AccountRegisterQueries(db).ReadAsync(filter.Currency, filter.From, filter.To,
+                0, ReportDefinitions.MaximumRows + 1, ct);
+            return accounts.OrderBy(row => row.Id).Select(row =>
+            {
+                var normal = AccountTypes.NormalSide(row.Type);
+                var sign = normal == EntrySide.Debit ? 1 : -1;
+                return (IReadOnlyDictionary<string, string>)new Dictionary<string, string>
+                {
+                    ["accountId"] = row.Id.ToString("D"), ["code"] = row.Code,
+                    ["accountType"] = ((int)row.Type).ToString(CultureInfo.InvariantCulture), ["normalSide"] = normal.ToString(),
+                    ["currency"] = row.Currency,
+                    ["openingBalance"] = (sign * row.OpeningNetDebit).ToString(CultureInfo.InvariantCulture),
+                    ["debit"] = row.DebitTotal.ToString(CultureInfo.InvariantCulture),
+                    ["credit"] = row.CreditTotal.ToString(CultureInfo.InvariantCulture),
+                    ["closingBalance"] = (sign * row.ClosingNetDebit).ToString(CultureInfo.InvariantCulture),
+                };
+            }).ToArray();
+        }
         var sql = kind switch
         {
             "journal-register" => ReportQueries.Journal,
