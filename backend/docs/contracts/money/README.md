@@ -1,14 +1,12 @@
 # Money JSON contract
 
-Task: BE-002.4 — Money JSON Contract & Converter
-
 Every monetary value in the API is a JSON object with a decimal **string** amount and its currency:
 
 ```json
 { "amount": "250.00", "currency": "USD" }
 ```
 
-- `amount` is a string in the canonical form for the currency's exponent (see `docs/architecture/0004-money-text-format.md`): USD and other 2-decimal currencies `"250.00"`, JPY `"1000"`, KWD `"1.234"`. Exactly that many decimal places, ASCII digits, an optional leading `-`, no grouping, exponents, whitespace or leading zeros, and no `"-0.00"`.
+- `amount` is a string in the canonical form for the currency's exponent (see [money text format](../../architecture/0004-money-text-format.md)): USD `"250.00"`, JPY `"1000"`, KWD `"1.234"`. Exactly that many decimal places, ASCII digits, an optional leading `-`, no grouping, exponents, whitespace or leading zeros, and no `"-0.00"`.
 - `currency` is an uppercase three-letter code supported by the API: currently USD, JPY and KWD.
 - No other properties are allowed, property names are case-sensitive, and each property appears once.
 - JSON numbers are rejected for money, both as the whole value and as the amount.
@@ -40,7 +38,7 @@ Both files are loaded by `el.IntegrationTests`, so they always match the server'
 | `money.amount_missing_precision` / `money.amount_excess_precision` | Wrong number of decimal places for the currency |
 | `money.amount_out_of_range` | Outside ±99,999,999,999 minor units |
 
-The HTTP response format for these errors (ProblemDetails with code, message and correlationId) is defined with the API foundation in BE-009.
+The HTTP error response uses ProblemDetails with a code, message and correlation ID. See the [API contract](../../development/authentication.md).
 
 ## Swift client guidance
 
