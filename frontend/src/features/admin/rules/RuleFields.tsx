@@ -54,8 +54,8 @@ export function RuleFields({ locked }: { locked: boolean }) {
         </FormSection>
         <FormSection title="Validity" description="Half-open UTC interval. Published rules of a region may not overlap.">
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormInput<RuleForm> name="effectiveFrom" label="Effective from (UTC)" type="datetime-local" />
-            <FormInput<RuleForm> name="effectiveTo" label="Effective to (UTC, excluded)" type="datetime-local" />
+            <FormInput<RuleForm> name="effectiveFrom" label="Effective from (UTC)" type="datetime-local" step={1} />
+            <FormInput<RuleForm> name="effectiveTo" label="Effective to (UTC, excluded)" type="datetime-local" step={1} />
           </div>
           <FormTextarea<RuleForm> name="sourceNote" label="Source or assumption" maxLength={2000} />
           <Controller control={control} name="isSynthetic" render={({ field }) => <Switch checked={field.value} onChange={field.onChange} label="Synthetic data" description="Teaching values, not a legal rate." />} />

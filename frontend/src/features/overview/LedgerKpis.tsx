@@ -35,8 +35,11 @@ export function LedgerKpis({ currency, accountBalances, accountBalancesPending }
     );
   }
 
-  const ledger = trial.data?.find((row) => row.currency === currency);
+  // A currency with no postings has no trial-balance row: zero and balanced. A failed read is
+  // neither, so it shows as not available instead of a zero, balanced ledger.
   const zero = { amount: zeroAmount(currency), currency };
+  const trialRow = trial.data ? (trial.data.find((row) => row.currency === currency) ?? null) : undefined;
+  const ledgerTotal = trialRow === undefined ? null : trialRow ? trialRow.debitTotal : zero;
   const confirmed = reportTotal(batchSummary.data, currency, 'paid');
   const instructed = reportTotal(batchSummary.data, currency, 'instructions');
   const reserved = reportTotal(accountBalances, currency, 'reserved');
@@ -57,7 +60,7 @@ export function LedgerKpis({ currency, accountBalances, accountBalancesPending }
             </div>
             <div>
               <p className="font-label text-label-md text-on-surface-variant">Ledger total (debits = credits)</p>
-              <div className="mt-1">{ledger ? <Money value={ledger.debitTotal} size="title-lg" /> : <Money value={zero} size="title-lg" />}</div>
+              <div className="mt-1">{ledgerTotal ? <Money value={ledgerTotal} size="title-lg" /> : '—'}</div>
             </div>
           </div>
         }
@@ -71,9 +74,14 @@ export function LedgerKpis({ currency, accountBalances, accountBalancesPending }
       <KpiCard
         className="col-span-6 xl:col-span-3"
         label="Trial balance"
-        value={ledger ? ledger.creditTotal : zero}
+        value={trialRow === undefined ? null : trialRow ? trialRow.creditTotal : zero}
         note={
-          ledger && !ledger.isBalanced ? (
+          trialRow === undefined ? (
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <Badge tone="error" icon="error">Could not load</Badge>
+              <button type="button" className="font-label text-label-lg text-primary hover:underline" onClick={() => void trial.refetch()}>Retry</button>
+            </span>
+          ) : trialRow && !trialRow.isBalanced ? (
             <Badge tone="error" icon="error">Not balanced</Badge>
           ) : (
             <Badge tone="success" icon="check_circle">Debits equal credits</Badge>

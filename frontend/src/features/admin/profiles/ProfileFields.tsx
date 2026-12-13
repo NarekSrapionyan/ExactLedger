@@ -68,8 +68,8 @@ export function ProfileFields({ locked }: { locked: boolean }) {
 
       <FormSection title="Validity" description="A half-open UTC interval: from is included, to is excluded. A new version starts where the previous one ends.">
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormInput<ProfileForm> name="effectiveFrom" label="Effective from (UTC)" type="datetime-local" />
-          <FormInput<ProfileForm> name="effectiveTo" label="Effective to (UTC, excluded)" type="datetime-local" />
+          <FormInput<ProfileForm> name="effectiveFrom" label="Effective from (UTC)" type="datetime-local" step={1} />
+          <FormInput<ProfileForm> name="effectiveTo" label="Effective to (UTC, excluded)" type="datetime-local" step={1} />
         </div>
         <FormTextarea<ProfileForm> name="sourceNote" label="Source or assumption" maxLength={2000} hint="Where these values come from. Required for audit." />
         <Controller control={control} name="isSynthetic" render={({ field }) => <Switch checked={field.value} onChange={field.onChange} label="Synthetic data" description="Teaching values, not a real fee schedule." />} />

@@ -51,6 +51,23 @@ describe('fee profile form', () => {
     expect(form.effectiveTo).toBe('');
   });
 
+  it('starts a replacement exactly where a version ending on a whole second ends', () => {
+    // Versions created in the mobile app end on whole seconds; the backend requires an exact match.
+    const previous = { ...content, effectiveTo: '2027-01-01T08:15:42+00:00' };
+    const form = { ...profileFormFrom(previous, true), effectiveTo: '2028-01-01T00:00' };
+
+    expect(profileSchema.safeParse(form).success).toBe(true);
+    expect(toProfileRequest(form).effectiveFrom).toBe('2027-01-01T08:15:42Z');
+  });
+
+  it('keeps the seconds of a saved draft when it is edited', () => {
+    const draft = { ...content, effectiveFrom: '2026-06-01T12:00:30+00:00', effectiveTo: '2027-01-01T08:15:42+00:00' };
+    const request = toProfileRequest(profileFormFrom(draft, false));
+
+    expect(request.effectiveFrom).toBe('2026-06-01T12:00:30Z');
+    expect(request.effectiveTo).toBe('2027-01-01T08:15:42Z');
+  });
+
   it('rejects KWD amounts entered with USD precision and hold days above 30', () => {
     const form = { ...profileFormFrom(content, false), currency: 'KWD' as const, holdDays: '31' };
     const paths = (profileSchema.safeParse(form).error?.issues ?? []).map((issue) => issue.path.join('.'));

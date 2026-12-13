@@ -21,13 +21,25 @@ http.interceptors.request.use((config) => {
   return config;
 });
 
+/** The bearer token a request was sent with, if any. */
+function sentToken(error: unknown): string | null {
+  if (!axios.isAxiosError(error)) {
+    return null;
+  }
+  const header = error.config?.headers?.Authorization;
+  return typeof header === 'string' && header.startsWith('Bearer ') ? header.slice('Bearer '.length) : null;
+}
+
 http.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
     const apiError = toApiError(error);
+    // A rejected token ends the session that owns it. A 401 for an older session's token (a slow
+    // request answered after signing out and in again) or for a failed sign-in leaves the current
+    // session alone.
+    const token = sentToken(error);
     const url = axios.isAxiosError(error) ? (error.config?.url ?? '') : '';
-    // A rejected token ends the session; a failed sign-in is just a wrong password.
-    if (apiError.status === 401 && !url.endsWith('/v1/auth/login')) {
+    if (apiError.status === 401 && !url.endsWith('/v1/auth/login') && token !== null && token === getSession()?.token) {
       endSession('expired');
     }
     return Promise.reject(apiError);
