@@ -1,0 +1,161 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ExactLedger colour tokens. Light values on :root, dark values on .dark.
+   A quiet neutral base, one ink-blue accent for actions and links, and muted status colours.
+   Components use Tailwind classes, never hex. */
+:root {
+  --c-primary: #2b4fc4;
+  --c-primary-hover: #2342a8;
+  --c-on-primary: #ffffff;
+  --c-primary-container: #ecf0fc;
+  --c-on-primary-container: #1d3a91;
+  --c-secondary: #52525b;
+  --c-on-secondary: #ffffff;
+  --c-secondary-container: #f0f0f2;
+  --c-on-secondary-container: #27272a;
+  --c-tertiary: #6d4bb8;
+  --c-on-tertiary: #ffffff;
+  --c-tertiary-container: #f1ecfb;
+  --c-on-tertiary-container: #45287f;
+  --c-success: #17804a;
+  --c-on-success: #ffffff;
+  --c-success-container: #e8f5ee;
+  --c-on-success-container: #135c37;
+  --c-warning: #b25e09;
+  --c-on-warning: #ffffff;
+  --c-warning-container: #fcf1e1;
+  --c-on-warning-container: #7a3f05;
+  --c-error: #c8321e;
+  --c-on-error: #ffffff;
+  --c-error-container: #fcebe8;
+  --c-on-error-container: #8f2213;
+  --c-background: #fafafa;
+  --c-on-background: #18181b;
+  --c-surface: #fafafa;
+  --c-surface-dim: #ececee;
+  --c-surface-bright: #ffffff;
+  --c-surface-container-lowest: #ffffff;
+  --c-surface-container-low: #f6f6f7;
+  --c-surface-container: #f0f0f2;
+  --c-surface-container-high: #e9e9ec;
+  --c-surface-container-highest: #e0e0e4;
+  --c-on-surface: #18181b;
+  --c-surface-variant: #f0f0f2;
+  --c-on-surface-variant: #62626c;
+  --c-outline: #9a9aa4;
+  --c-outline-variant: #e6e6e9;
+  --c-inverse-surface: #18181b;
+  --c-inverse-on-surface: #fafafa;
+  --c-inverse-primary: #9db2ff;
+  --c-scrim: rgb(24 24 27 / 0.4);
+  --c-shadow: rgb(24 24 27 / 0.05);
+  --c-shadow-strong: rgb(24 24 27 / 0.12);
+  color-scheme: light;
+}
+
+.dark {
+  --c-primary: #8fa8ff;
+  --c-primary-hover: #a9bcff;
+  --c-on-primary: #0f1a3d;
+  --c-primary-container: #1d2647;
+  --c-on-primary-container: #d3ddff;
+  --c-secondary: #a1a1aa;
+  --c-on-secondary: #18181b;
+  --c-secondary-container: #26262b;
+  --c-on-secondary-container: #e4e4e7;
+  --c-tertiary: #c0a8f5;
+  --c-on-tertiary: #24124d;
+  --c-tertiary-container: #2f2448;
+  --c-on-tertiary-container: #e6dcfc;
+  --c-success: #5cc98d;
+  --c-on-success: #08311b;
+  --c-success-container: #13291d;
+  --c-on-success-container: #b9ecd0;
+  --c-warning: #e9a855;
+  --c-on-warning: #3a2104;
+  --c-warning-container: #2f2311;
+  --c-on-warning-container: #f6d9b0;
+  --c-error: #f28b7c;
+  --c-on-error: #3f0d06;
+  --c-error-container: #351815;
+  --c-on-error-container: #fbd0c9;
+  --c-background: #0f0f11;
+  --c-on-background: #ececef;
+  --c-surface: #0f0f11;
+  --c-surface-dim: #0a0a0c;
+  --c-surface-bright: #1f1f23;
+  --c-surface-container-lowest: #161618;
+  --c-surface-container-low: #1b1b1e;
+  --c-surface-container: #212125;
+  --c-surface-container-high: #29292e;
+  --c-surface-container-highest: #323238;
+  --c-on-surface: #ececef;
+  --c-surface-variant: #212125;
+  --c-on-surface-variant: #a0a0aa;
+  --c-outline: #6c6c76;
+  --c-outline-variant: #2a2a2f;
+  --c-inverse-surface: #ececef;
+  --c-inverse-on-surface: #18181b;
+  --c-inverse-primary: #2b4fc4;
+  --c-scrim: rgb(0 0 0 / 0.6);
+  --c-shadow: rgb(0 0 0 / 0.3);
+  --c-shadow-strong: rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--c-background);
+    color: var(--c-on-background);
+  }
+  body {
+    font-family: 'Geist Variable', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--c-primary-container);
+    color: var(--c-on-primary-container);
+  }
+  /* All money, percentages, timestamps and ledger columns use tabular numerals. */
+  .tnum,
+  .font-mono,
+  td,
+  th {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 20;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    overflow: hidden;
+    vertical-align: middle;
+    user-select: none;
+  }
+  .icon-fill {
+    font-variation-settings: 'FILL' 1, 'wght' 350, 'GRAD' 0, 'opsz' 20;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

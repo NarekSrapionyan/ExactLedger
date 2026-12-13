@@ -4,7 +4,7 @@
 
 ExactLedger models how a marketplace distributes a captured payment between sellers, affiliates, fee recipients, and escrow accounts. It applies versioned regional deductions and corporate fee policies, records balanced journal entries, and groups payable amounts into daily clearing batches.
 
-The project combines a C# backend, a SwiftUI iOS client, and a planned React Web client in one repository. It is an educational financial accounting MVP: bank statements and confirmation are simulated; no real money is transferred.
+The project combines a C# backend, a React Web client, and a SwiftUI iOS client in one repository. It is an educational financial accounting MVP: bank statements and confirmation are simulated; no real money is transferred.
 
 ## Core capabilities
 
@@ -21,7 +21,7 @@ The project combines a C# backend, a SwiftUI iOS client, and a planned React Web
 The backend owns all financial calculations, authorization, transactions, and persistence. Clients consume its REST API and display exact server-provided monetary values.
 
 ```text
-SwiftUI iOS client       React Web client (planned)
+SwiftUI iOS client       React Web client
          \                 /
           Authenticated REST API
                     |
@@ -41,9 +41,9 @@ Within the backend, Domain contains the financial model, Application coordinates
 | Backend | C# 14, .NET 10, ASP.NET Core, REST, OpenAPI, JWT authentication |
 | Persistence | PostgreSQL 17, Entity Framework Core, Npgsql, database migrations and ledger constraints |
 | Mobile | Swift, SwiftUI, Alamofire, Keychain, Swift Testing, Xcode |
-| Web — planned | React; application setup and remaining tooling will be defined during Web development |
-| Testing | xUnit, ASP.NET Core integration tests, Testcontainers for PostgreSQL, Roslyn architecture checks, Coverlet |
-| Development and CI | Docker Compose, GitHub Actions, locked NuGet dependencies, pinned .NET SDK |
+| Web | React 18, TypeScript (strict), Vite, Tailwind CSS, React Router, TanStack Query, OpenAPI-generated client (Orval), React Hook Form and Zod |
+| Testing | xUnit, ASP.NET Core integration tests, Testcontainers for PostgreSQL, Roslyn architecture checks, Coverlet; Vitest and React Testing Library for Web |
+| Development and CI | Docker Compose, GitHub Actions, locked NuGet and npm dependencies, pinned .NET SDK, Node.js 22 |
 
 ## Repository structure
 
@@ -55,9 +55,9 @@ ExactLedger/
 │   ├── docs/               # Architecture decisions, contracts, runbooks
 │   ├── scripts/            # Coverage, environment and delivery checks
 │   └── compose.yaml        # PostgreSQL, migrations, identity seed, API
-├── frontend/               # Future React Web client
+├── frontend/               # React Web client: source, tests, docs, design references
 ├── mobile/                 # iOS workspace; application delivered in PR #34
-├── .github/workflows/      # CI workflows
+├── .github/workflows/      # Backend and Web CI workflows
 └── README.md
 ```
 
@@ -88,13 +88,22 @@ The SwiftUI application is delivered separately in [PR #34](https://github.com/N
 
 ### Web
 
-`frontend/` is reserved for the planned React client. The Web application has not been implemented yet; setup instructions will be added with its first implementation PR.
+The React Web client covers every role: Finance operators, Auditors, Configuration Administrators, Integrators, Payees and the Scheduler. It needs Node.js 22.13 or later and a running API; by default it uses the Compose API on `http://localhost:8080`:
+
+```sh
+cd frontend
+npm ci
+cp .env.example .env.local   # PowerShell: Copy-Item .env.example .env.local
+npm run dev
+```
+
+Open <http://localhost:5173> and sign in with a provisioned account. The [Web guide](frontend/README.md) covers configuration, production hosting and the page map; the [user guide](frontend/docs/user-guide.md) explains each role's workflows.
 
 ## Verification
 
 Backend CI restores locked dependencies, builds with warnings as errors, runs tests on Linux and Windows, enforces Domain coverage, and checks the Docker Compose environment. Linux includes PostgreSQL integration tests; Windows runs the tests that do not require Linux containers.
 
-The Mobile PR adds a separate workflow for Swift tests and Debug/Release iOS Simulator builds. Automated checks complement the live Finance/Admin/Payee acceptance journeys and UI/accessibility QA.
+Web CI installs locked npm dependencies, checks that the generated API client matches the committed OpenAPI document, then lints, tests and builds the client. The Mobile PR adds a separate workflow for Swift tests and Debug/Release iOS Simulator builds. Automated checks complement the live Finance/Admin/Payee acceptance journeys and UI/accessibility QA.
 
 ## Documentation
 
@@ -105,7 +114,9 @@ The Mobile PR adds a separate workflow for Swift tests and Debug/Release iOS Sim
 - [Clearing and simulated reconciliation](backend/docs/development/clearing.md)
 - [Reports and CSV exports](backend/docs/development/reports.md)
 - [Backend delivery runbook](backend/docs/development/delivery-runbook.md)
+- [Automation and PRP routes](backend/docs/development/automation-and-contracts.md)
+- [Web client guide](frontend/README.md) and [user guide](frontend/docs/user-guide.md)
 
 ## Project scope
 
-The backend implements the educational settlement MVP. Mobile integration is under review, and React Web development is planned. Production bank/PSP connectivity, foreign exchange, partial refunds, chargebacks, and production availability guarantees are outside the current scope.
+The backend implements the educational settlement MVP, and the React Web client covers its workflows for every role. Mobile integration is under review. Production bank/PSP connectivity, foreign exchange, partial refunds, chargebacks, and production availability guarantees are outside the current scope.

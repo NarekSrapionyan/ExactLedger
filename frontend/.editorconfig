@@ -1,0 +1,4 @@
+# Web client: the TypeScript/React convention of two-space indentation.
+# Everything else is inherited from the repository's root .editorconfig.
+[*.{ts,tsx,js,mjs,cjs,css,html}]
+indent_size = 2

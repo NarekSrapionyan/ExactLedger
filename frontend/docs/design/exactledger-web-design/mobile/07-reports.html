@@ -1,0 +1,346 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports — ExactLedger</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#00595C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D2F0F1',
+        'light-on-primary-container': '#003739',
+        'light-secondary': '#3A5463',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2ECF1',
+        'light-on-secondary-container': '#1E3442',
+        'light-tertiary': '#7A401C',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFE1D2',
+        'light-on-tertiary-container': '#532201',
+        'light-success': '#146C43',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#D7F3E3',
+        'light-on-success-container': '#0B462B',
+        'light-warning': '#9A4D00',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FDEBD3',
+        'light-on-warning-container': '#663200',
+        'light-error': '#B42318',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE4E2',
+        'light-on-error-container': '#7A160E',
+        'light-background': '#FAF8F5',
+        'light-on-background': '#0B1C33',
+        'light-surface': '#FAF8F5',
+        'light-surface-dim': '#EAE5DC',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F1EB',
+        'light-surface-container': '#ECE8E0',
+        'light-surface-container-high': '#E4DFD5',
+        'light-surface-container-highest': '#DDD7CC',
+        'light-on-surface': '#0B1C33',
+        'light-surface-variant': '#E6E2DA',
+        'light-on-surface-variant': '#435063',
+        'light-outline': '#6E7B8C',
+        'light-outline-variant': '#D5D0C5',
+        'light-inverse-surface': '#16263D',
+        'light-inverse-on-surface': '#F4F1EB',
+        'light-inverse-primary': '#72CACE',
+        'dark-primary': '#72CACE',
+        'dark-on-primary': '#003739',
+        'dark-primary-container': '#0B4D50',
+        'dark-on-primary-container': '#BDF3F5',
+        'dark-secondary': '#A5C0CF',
+        'dark-on-secondary': '#132936',
+        'dark-secondary-container': '#243C4B',
+        'dark-on-secondary-container': '#D6E7F0',
+        'dark-tertiary': '#FFB68E',
+        'dark-on-tertiary': '#532201',
+        'dark-tertiary-container': '#6F3814',
+        'dark-on-tertiary-container': '#FFE1D2',
+        'dark-success': '#6CE0A6',
+        'dark-on-success': '#053820',
+        'dark-success-container': '#0E4F31',
+        'dark-on-success-container': '#C8F7DF',
+        'dark-warning': '#FBBF6E',
+        'dark-on-warning': '#472300',
+        'dark-warning-container': '#663400',
+        'dark-on-warning-container': '#FDEBD3',
+        'dark-error': '#FDA29B',
+        'dark-on-error': '#550B06',
+        'dark-error-container': '#7A160E',
+        'dark-on-error-container': '#FEE4E2',
+        'dark-background': '#081324',
+        'dark-on-background': '#E6EDF7',
+        'dark-surface': '#081324',
+        'dark-surface-dim': '#050D1A',
+        'dark-surface-bright': '#1D2C45',
+        'dark-surface-container-lowest': '#0C182B',
+        'dark-surface-container-low': '#122138',
+        'dark-surface-container': '#182944',
+        'dark-surface-container-high': '#203352',
+        'dark-surface-container-highest': '#293E60',
+        'dark-on-surface': '#E6EDF7',
+        'dark-surface-variant': '#24344D',
+        'dark-on-surface-variant': '#A8B6CC',
+        'dark-outline': '#7D8CA3',
+        'dark-outline-variant': '#2A3B57',
+        'dark-inverse-surface': '#E6EDF7',
+        'dark-inverse-on-surface': '#0B1C33',
+        'dark-inverse-primary': '#00595C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Atkinson Hyperlegible"', 'sans-serif'],
+        'headline': ['"Atkinson Hyperlegible"', 'sans-serif'],
+        'title': ['"Atkinson Hyperlegible"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Fragment Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Commissioner:wght@400;500;600;700&amp;family=Fragment+Mono:wght@400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- iOS Navigation Header -->
+    <header class="sticky top-0 z-20 bg-light-background dark:bg-dark-background border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between">
+      <div class="flex flex-col">
+        <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Finance &amp; Audit</span>
+        <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Reports</h1>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <button type="button" id="share-csv-btn" aria-label="Export CSV via share sheet" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">ios_share</span>
+          <span>CSV</span>
+        </button>
+        <button type="button" id="theme-toggle" aria-label="Toggle light or dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-[18px]" id="theme-icon" aria-hidden="true">dark_mode</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 px-gutter-lg pt-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Report Type Selector -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <button type="button" class="px-3 py-1 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm whitespace-nowrap">Trial balance</button>
+        <button type="button" class="px-3 py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm whitespace-nowrap">Account balances</button>
+        <button type="button" class="px-3 py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm whitespace-nowrap">Journal register</button>
+        <button type="button" class="px-3 py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm whitespace-nowrap">Payee statements</button>
+      </div>
+
+      <!-- Compact Filter Bar -->
+      <section class="grid grid-cols-3 gap-gutter-sm">
+        <div class="rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1.5 flex items-center justify-between">
+          <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">USD only</span>
+          <span class="material-symbols-outlined text-[16px] text-light-outline dark:text-dark-outline" aria-hidden="true">expand_more</span>
+        </div>
+        <div class="rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1.5 flex items-center justify-between">
+          <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Nov 2026</span>
+          <span class="material-symbols-outlined text-[16px] text-light-outline dark:text-dark-outline" aria-hidden="true">expand_more</span>
+        </div>
+        <div class="rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1.5 flex items-center justify-between">
+          <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">All batches</span>
+          <span class="material-symbols-outlined text-[16px] text-light-outline dark:text-dark-outline" aria-hidden="true">expand_more</span>
+        </div>
+      </section>
+
+      <!-- Trial Balance Summary -->
+      <section class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Trial balance (USD)</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm">Balanced</span>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md pt-1">
+          <div>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Total debits</span>
+            <p class="font-headline text-title-lg tabular-nums text-light-on-surface dark:text-dark-on-surface">USD 257,230.45</p>
+          </div>
+          <div>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Total credits</span>
+            <p class="font-headline text-title-lg tabular-nums text-light-on-surface dark:text-dark-on-surface">USD 257,230.45</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Drill-Down Accounting Rows -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Account breakdown</h2>
+        <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+          <div class="p-gutter-md flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">2100 · Seller Payable</span>
+              <span class="font-title text-title-md tabular-nums text-light-on-surface dark:text-dark-on-surface">USD 48,290.45</span>
+            </div>
+            <div class="flex items-center justify-between font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+              <span>Reserved: USD 4,700.00</span>
+              <span>Paid (MTD): USD 194,820.00</span>
+            </div>
+          </div>
+
+          <div class="p-gutter-md flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">2150 · Escrow Liability</span>
+              <span class="font-title text-title-md tabular-nums text-light-warning dark:text-dark-warning">USD 9,420.00</span>
+            </div>
+            <div class="flex items-center justify-between font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+              <span>Debit: USD 1,280.00</span>
+              <span>Credit: USD 10,700.00</span>
+            </div>
+          </div>
+
+          <div class="p-gutter-md flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">4100 · Platform Commission</span>
+              <span class="font-title text-title-md tabular-nums text-light-on-surface dark:text-dark-on-surface">USD 32,140.00</span>
+            </div>
+            <div class="flex items-center justify-between font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+              <span>Debit: USD 0.00</span>
+              <span>Credit: USD 32,140.00</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Native Share Sheet Preview -->
+    <div id="share-sheet" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-black/50">
+      <div class="w-full max-w-[390px] rounded-t-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary" aria-hidden="true">description</span>
+            <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface">trial_balance_usd_20261129.csv</span>
+          </div>
+          <button type="button" id="close-share-sheet" aria-label="Close share sheet" class="w-8 h-8 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">iOS Share Sheet ready · 42 rows · Tabular precision preserved</p>
+        <div class="grid grid-cols-3 gap-gutter-sm text-center">
+          <button type="button" class="p-gutter-md rounded bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col items-center gap-1">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">folder</span>
+            <span class="font-label text-label-sm">Save to Files</span>
+          </button>
+          <button type="button" class="p-gutter-md rounded bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col items-center gap-1">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">mail</span>
+            <span class="font-label text-label-sm">Mail</span>
+          </button>
+          <button type="button" class="p-gutter-md rounded bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col items-center gap-1">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">content_copy</span>
+            <span class="font-label text-label-sm">Copy</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom 5-Tab Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 inset-x-0 z-30 max-w-[390px] mx-auto border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest px-2 py-2">
+      <div class="grid grid-cols-5 gap-1">
+        <a href="../overview/Overview.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance_wallet</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Overview</span>
+        </a>
+        <a href="../settlements/Settlements.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">receipt_long</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Settlements</span>
+        </a>
+        <a href="../escrow/Escrow.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">lock_clock</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Escrow</span>
+        </a>
+        <a href="../reports/Reports.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-1 text-light-primary dark:text-dark-primary">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">summarize</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Reports</span>
+        </a>
+        <a href="../more-admin/MoreAndAdmin.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">more_horiz</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      try {
+        if (localStorage.getItem('exactledger-theme') === 'dark') {
+          root.classList.add('dark');
+          themeIcon.textContent = 'light_mode';
+        }
+      } catch (e) {}
+      themeToggle.addEventListener('click', () => {
+        const isDark = root.classList.toggle('dark');
+        themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        try { localStorage.setItem('exactledger-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+
+      const shareSheet = document.getElementById('share-sheet');
+      document.getElementById('share-csv-btn').addEventListener('click', () => shareSheet.classList.remove('hidden'));
+      document.getElementById('close-share-sheet').addEventListener('click', () => shareSheet.classList.add('hidden'));
+    })();
+  </script>
+
+
+</body></html>
