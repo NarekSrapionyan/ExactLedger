@@ -2891,7 +2891,7 @@
         "tags": [
           "Escrow"
         ],
-        "summary": "Release one due hold in full (Dr Escrow / Cr Payable). Repeating the call returns the original\r\nresult; a hold that is not due or was refunded returns 409.",
+        "summary": "Release one due hold in full (Dr Escrow / Cr Payable). Repeating the call returns the original\nresult; a hold that is not due or was refunded returns 409.",
         "operationId": "ReleaseEscrow",
         "parameters": [
           {
@@ -3268,7 +3268,7 @@
         "tags": [
           "Escrow"
         ],
-        "summary": "Release one due hold in full (Dr Escrow / Cr Payable). Repeating the call returns the original\r\nresult; a hold that is not due or was refunded returns 409.",
+        "summary": "Release one due hold in full (Dr Escrow / Cr Payable). Repeating the call returns the original\nresult; a hold that is not due or was refunded returns 409.",
         "operationId": "ReleaseEscrowHold",
         "parameters": [
           {
@@ -3441,7 +3441,7 @@
         "tags": [
           "Settlements"
         ],
-        "summary": "Fully refund a settlement before clearing by reversing its original journal lines. Idempotency-Key is\r\nrequired; an identical retry returns the original 201 result.",
+        "summary": "Fully refund a settlement before clearing by reversing its original journal lines. Idempotency-Key is\nrequired; an identical retry returns the original 201 result.",
         "operationId": "RefundSettlement",
         "parameters": [
           {
@@ -4218,7 +4218,7 @@
         "tags": [
           "Clearing"
         ],
-        "summary": "Confirm with a text/csv statement. Only a complete exact match posts Dr Payable / Cr Simulated Bank Clearing.\r\nRepeating the same statement returns the original result; a different statement for a confirmed batch is 409.",
+        "summary": "Confirm with a text/csv statement. Only a complete exact match posts Dr Payable / Cr Simulated Bank Clearing.\nRepeating the same statement returns the original result; a different statement for a confirmed batch is 409.",
         "operationId": "ConfirmClearingBatch",
         "parameters": [
           {

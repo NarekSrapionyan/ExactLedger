@@ -41,6 +41,10 @@ const document = JSON.parse(body);
 // base URL instead, so keep the committed document independent of the local port.
 delete document.servers;
 const target = path.join(root, 'docs', 'openapi.json');
-writeFileSync(target, `${JSON.stringify(document, null, 2)}\n`, 'utf8');
+// An API built on Windows has CRLF in its multi-line XML doc summaries. Orval copies them into the
+// generated comments, and Git then stores those files with LF, so CI's regenerated client would never
+// match. Store every text with LF line breaks instead.
+const json = JSON.stringify(document, (_key, value) => (typeof value === 'string' ? value.replace(/\r\n?/g, '\n') : value), 2);
+writeFileSync(target, `${json}\n`, 'utf8');
 console.log(`Saved ${Object.keys(document.paths ?? {}).length} paths from ${url} to ${path.relative(process.cwd(), target)}.`);
 console.log('Run `npm run api:gen` to regenerate src/api/generated.');
