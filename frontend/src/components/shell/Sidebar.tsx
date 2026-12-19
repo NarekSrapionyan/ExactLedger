@@ -8,6 +8,7 @@ import { IconButton } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { Logo } from './Logo';
 import { HELP_ITEM, navigationFor, type NavItem } from './navigation';
+import { WinterToggle } from '@/features/winter/WinterToggle';
 import { ThemeToggle } from './ThemeToggle';
 
 const LINK = 'flex h-8 items-center gap-2.5 rounded px-2.5 font-label text-label-lg transition-colors duration-state-change';
@@ -70,6 +71,7 @@ export function Sidebar() {
           <nav aria-label="Help" className="flex flex-1 flex-col">
             <SidebarLink item={HELP_ITEM} />
           </nav>
+          <WinterToggle className="h-8 w-8" />
           <ThemeToggle className="h-8 w-8" />
         </div>
         <div className="flex items-center gap-1 border-t border-outline-variant pt-3">

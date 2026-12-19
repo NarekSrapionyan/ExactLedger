@@ -16,7 +16,8 @@ export function SettlementDetailPage() {
   const { id = '' } = useParams();
   const settlement = useReadSettlement(id);
   const data = settlement.data;
-  const reference = data && isFullSettlement(data) ? settlementReference({ id: data.id, tradeId: data.input.tradeId }) : `STL-${shortId(id).toUpperCase()}`;
+  // Full readers see the trade ID; a payee sees a short settlement ID. Nothing is guessed while loading.
+  const reference = !data ? 'Settlement' : isFullSettlement(data) ? settlementReference({ id: data.id, tradeId: data.input.tradeId }) : `STL-${shortId(id).toUpperCase()}`;
 
   return (
     <Page title={reference} breadcrumbs={[{ label: 'Settlements', to: '/settlements' }]}>

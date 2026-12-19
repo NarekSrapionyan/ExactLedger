@@ -53,6 +53,19 @@
   --c-shadow: rgb(24 24 27 / 0.05);
   --c-shadow-strong: rgb(24 24 27 / 0.12);
   color-scheme: light;
+  /* Winter greeting (src/features/winter): snowflakes and the Santa illustration. */
+  --c-snow: #9fb6d6;
+  --c-winter-red: #c8352e;
+  --c-winter-red-shade: #9c241f;
+  --c-winter-fur: #ffffff;
+  --c-winter-fur-shade: #e3e7ee;
+  --c-winter-skin: #f2c7a5;
+  --c-winter-cheek: #e58f7f;
+  --c-winter-ink: #27272a;
+  --c-winter-green: #2e7a4f;
+  --c-winter-sign: #fffaf0;
+  --c-winter-wood: #a8743f;
+  --c-winter-gold: #dba236;
 }
 
 .dark {
@@ -103,6 +116,18 @@
   --c-shadow: rgb(0 0 0 / 0.3);
   --c-shadow-strong: rgb(0 0 0 / 0.5);
   color-scheme: dark;
+  --c-snow: #e6edf9;
+  --c-winter-red: #d6453d;
+  --c-winter-red-shade: #a8302a;
+  --c-winter-fur: #f4f4f5;
+  --c-winter-fur-shade: #d4d8df;
+  --c-winter-skin: #efc3a0;
+  --c-winter-cheek: #df8a7a;
+  --c-winter-ink: #27272a;
+  --c-winter-green: #3f9466;
+  --c-winter-sign: #fbf4e6;
+  --c-winter-wood: #9c6a38;
+  --c-winter-gold: #e4b04a;
 }
 
 @layer base {

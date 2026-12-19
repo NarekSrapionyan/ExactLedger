@@ -15,6 +15,7 @@ import { formatFullDateTime, todayUtc } from '@/lib/format';
 import { newIdempotencyKey } from '@/lib/ids';
 import { formatMoney } from '@/lib/money';
 import type { ReportKind } from '@/lib/roles';
+import { columnLabel } from './reportKinds';
 
 interface ExportReportDialogProps {
   open: boolean;
@@ -82,7 +83,7 @@ export function ExportReportDialog({ open, onClose, kind, filter }: ExportReport
             <KeyValue label="SHA-256"><Mono title={artifact.sha256}>{artifact.sha256.slice(0, 16)}…</Mono></KeyValue>
             {artifact.totals.map((total) => (
               <KeyValue key={total.currency} label={`${total.currency} totals`}>
-                {Object.entries(total.amounts).map(([column, amount]) => `${column} ${formatMoney(amount, total.currency)}`).join(' · ')}
+                {Object.entries(total.amounts).map(([column, amount]) => `${columnLabel(column)} ${formatMoney(amount, total.currency)}`).join(' · ')}
               </KeyValue>
             ))}
           </dl>

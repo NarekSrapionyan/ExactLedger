@@ -36,14 +36,14 @@ Within the backend, Domain contains the financial model, Application coordinates
 
 ## Technology stack
 
-| Area | Technologies |
-| --- | --- |
-| Backend | C# 14, .NET 10, ASP.NET Core, REST, OpenAPI, JWT authentication |
-| Persistence | PostgreSQL 17, Entity Framework Core, Npgsql, database migrations and ledger constraints |
-| Mobile | Swift, SwiftUI, Alamofire, Keychain, Swift Testing, Xcode |
-| Web | React 18, TypeScript (strict), Vite, Tailwind CSS, React Router, TanStack Query, OpenAPI-generated client (Orval), React Hook Form and Zod |
-| Testing | xUnit, ASP.NET Core integration tests, Testcontainers for PostgreSQL, Roslyn architecture checks, Coverlet; Vitest and React Testing Library for Web |
-| Development and CI | Docker Compose, GitHub Actions, locked NuGet and npm dependencies, pinned .NET SDK, Node.js 22 |
+| Area               | Technologies                                                                                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend            | C# 14, .NET 10, ASP.NET Core, REST, OpenAPI, JWT authentication                                                                                                  |
+| Persistence        | PostgreSQL 17, Entity Framework Core, Npgsql, database migrations and ledger constraints                                                                         |
+| Mobile             | Swift, SwiftUI, Alamofire, Keychain, Swift Testing, Xcode                                                                                                        |
+| Web                | React 18, TypeScript (strict), Vite, Tailwind CSS, React Router, TanStack Query, OpenAPI-generated client (Orval), React Hook Form and Zod                       |
+| Testing            | xUnit, ASP.NET Core integration tests, Testcontainers for PostgreSQL, Roslyn architecture checks, Coverlet; Vitest and React Testing Library for Web, Playwright |
+| Development and CI | Docker Compose, GitHub Actions, locked NuGet and npm dependencies, pinned .NET SDK, Node.js 22                                                                   |
 
 ## Repository structure
 

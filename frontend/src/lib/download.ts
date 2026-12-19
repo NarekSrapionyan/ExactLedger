@@ -7,7 +7,8 @@ export function saveTextFile(content: string, fileName: string, type = 'text/csv
   document.body.append(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  // Revoking at once can cancel the download in some browsers (Safari); free the blob a bit later.
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 /** Copies text to the clipboard; resolves false when the browser refuses. */

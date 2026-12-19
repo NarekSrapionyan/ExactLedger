@@ -44,6 +44,7 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
+            HydrateFallback: RouteFallback,
             lazy: async () => {
               const [{ OperatorOverviewPage }, { PayeeOverviewPage }, { WorkspaceHomePage }] = await Promise.all([
                 import('@/features/overview/OperatorOverviewPage'),
