@@ -24,7 +24,7 @@ export function WinterGreeting() {
       <SnowCanvas />
       {/* Above the bottom tab bar on phones; in the corner on desktop. */}
       <div className="absolute bottom-[calc(theme(spacing.tabbar)+env(safe-area-inset-bottom))] right-3 w-[168px] animate-santa-in sm:right-6 sm:w-[200px] lg:bottom-0 lg:right-8 lg:w-[220px]">
-        <div className="pointer-events-auto relative origin-bottom animate-santa-sway">
+        <div className="relative origin-bottom animate-santa-sway">
           <Santa year={year} className="block h-auto w-full drop-shadow-[0_6px_10px_var(--c-shadow-strong)]" />
         </div>
         {/* Outside the swaying part, so the close button holds still and is easy to hit. */}
