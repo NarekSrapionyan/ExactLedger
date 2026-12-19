@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escrow — ExactLedger</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../shared/tailwind.config.js"></script>
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Commissioner:wght@400;500;600;700&amp;family=Fragment+Mono:wght@400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-background text-on-background font-body ">
+
+<aside class="fixed inset-y-0 left-0 z-30 flex w-sidebar flex-col border-r border-outline-variant bg-surface-container-low">
+  <div class="flex h-topbar items-center gap-3 px-5">
+    <div class="flex h-9 w-9 items-center justify-center rounded bg-primary text-on-primary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance</span></div>
+    <span class="font-headline text-title-lg text-on-surface">ExactLedger</span>
+  </div>
+  <div class="flex-1 overflow-y-auto px-3 pt-2"><nav class="flex flex-col gap-1" aria-label="Main"><a href="02-overview.html" class="flex h-10 items-center gap-3 rounded px-3 font-label text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span><span>Overview</span></a><a href="03-settlements.html" class="flex h-10 items-center gap-3 rounded px-3 font-label text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span><span>Settlements</span></a><a href="05-escrow.html" aria-current="page" class="flex h-10 items-center gap-3 rounded px-3 font-label text-label-lg bg-primary-container text-on-primary-container"><span class="material-symbols-outlined icon-fill text-[20px]" aria-hidden="true">lock_clock</span><span>Escrow</span><span class="ml-auto rounded-full bg-warning-container px-2 py-0.5 text-label-sm text-on-warning-container">3</span></a><a href="06-clearing-payouts.html" class="flex h-10 items-center gap-3 rounded px-3 font-label text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance</span><span>Clearing & payouts</span></a><a href="07-reports.html" class="flex h-10 items-center gap-3 rounded px-3 font-label text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">summarize</span><span>Reports</span></a></nav><p class="mt-6 mb-2 px-3 font-label text-label-sm uppercase text-on-surface-variant">Operations &amp; admin</p><nav class="flex flex-col gap-1" aria-label="Administration"><a href="08-administration.html" class="flex h-10 items-center gap-3 rounded px-3 font-label text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">admin_panel_settings</span><span>Administration</span></a><a href="#" class="flex h-10 items-center gap-3 rounded px-3 font-label text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">history</span><span>Audit history</span></a></nav></div>
+  <div class="border-t border-outline-variant p-3">
+    <div class="flex items-center gap-3 rounded px-2 py-2">
+      <div class="flex h-9 w-9 items-center justify-center rounded-full bg-secondary-container font-label text-label-md text-on-secondary-container">CM</div>
+      <div class="min-w-0 flex-1">
+        <p class="truncate font-label text-label-lg text-on-surface">C. Morales</p>
+        <p class="truncate font-body text-body-sm text-on-surface-variant">Finance operator</p>
+      </div>
+      <a href="01-sign-in.html" aria-label="Sign out" title="Sign out" class="inline-flex h-9 w-9 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span></a>
+    </div>
+  </div>
+</aside>
+<div class="pl-sidebar">
+  
+<header class="sticky top-0 z-20 border-b border-outline-variant bg-background">
+  <div class="mx-auto flex h-topbar max-w-content items-center gap-4 px-8">
+    
+    <div class="min-w-0"><p class="font-label text-label-md text-on-surface-variant">Finance operator</p><h1 class="truncate font-headline text-headline-md text-on-surface">Escrow</h1></div>
+    <div class="ml-auto flex items-center gap-3"><button type="button" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined text-[20px]" data-theme-icon>dark_mode</span></button></div>
+  </div>
+</header>
+  <main class="mx-auto max-w-content px-8 pb-12 pt-6">
+
+    <div class="overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest"><div role="tablist" aria-label="Escrow filter" class="flex gap-6 border-b border-outline-variant px-5"><button type="button" role="tab" aria-selected="true" class="h-11 border-b-2 px-1 font-label text-label-lg border-primary text-primary">All (4)</button><button type="button" role="tab" aria-selected="false" class="h-11 border-b-2 px-1 font-label text-label-lg border-transparent text-on-surface-variant hover:text-on-surface">Held · Due</button><button type="button" role="tab" aria-selected="false" class="h-11 border-b-2 px-1 font-label text-label-lg border-transparent text-on-surface-variant hover:text-on-surface">Released</button><button type="button" role="tab" aria-selected="false" class="h-11 border-b-2 px-1 font-label text-label-lg border-transparent text-on-surface-variant hover:text-on-surface">Refunded</button></div><table class="w-full border-collapse"><thead class="border-b border-outline-variant bg-surface-container-low"><tr><th scope="col" class="px-5 py-3 text-left font-label text-label-md text-on-surface-variant ">Amount</th><th scope="col" class="px-5 py-3 text-left font-label text-label-md text-on-surface-variant ">Settlement</th><th scope="col" class="px-5 py-3 text-left font-label text-label-md text-on-surface-variant ">Seller</th><th scope="col" class="px-5 py-3 text-left font-label text-label-md text-on-surface-variant ">Status</th><th scope="col" class="px-5 py-3 text-left font-label text-label-md text-on-surface-variant ">Date</th><th scope="col" class="px-5 py-3 text-right font-label text-label-md text-on-surface-variant ">Action</th></tr></thead><tbody class="divide-y divide-outline-variant"><tr class="shadow-[inset_3px_0_0_var(--c-warning)]"><td class="px-5 py-4"><span class="font-headline tnum whitespace-nowrap text-title-lg text-on-surface">USD 20.50</span></td><td class="px-5 py-4"><a href="04-settlement-detail.html" class="font-mono text-mono-md text-primary hover:underline">STL-2026-88412</a></td><td class="px-5 py-4 font-body text-body-md text-on-surface">Northwind Crafts Co.</td><td class="px-5 py-4"><span class="inline-flex items-center rounded-full px-2.5 py-0.5 font-label text-label-md whitespace-nowrap bg-warning-container text-on-warning-container">Held · Due today</span></td><td class="px-5 py-4 font-body text-body-md text-on-surface-variant"><span class="block text-body-sm">Release date</span><span class="tnum text-on-surface">Nov 29, 2026</span></td><td class="px-5 py-4 text-right"><button type="button" class="inline-flex items-center justify-center gap-2 rounded font-label transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed h-8 px-3 text-label-md bg-primary text-on-primary hover:brightness-110 " data-open-dialog="release"><span>Release hold</span></button></td></tr><tr class=""><td class="px-5 py-4"><span class="font-headline tnum whitespace-nowrap text-title-lg text-on-surface">JPY 4,280</span></td><td class="px-5 py-4"><a href="04-settlement-detail.html" class="font-mono text-mono-md text-primary hover:underline">STL-2026-88411</a></td><td class="px-5 py-4 font-body text-body-md text-on-surface">Shibuya Paperworks</td><td class="px-5 py-4"><span class="inline-flex items-center rounded-full px-2.5 py-0.5 font-label text-label-md whitespace-nowrap bg-warning-container text-on-warning-container">Held</span></td><td class="px-5 py-4 font-body text-body-md text-on-surface-variant"><span class="block text-body-sm">Scheduled</span><span class="tnum text-on-surface">Dec 13, 2026</span></td><td class="px-5 py-4 text-right"><span class="font-body text-body-sm text-on-surface-variant">—</span></td></tr><tr class=""><td class="px-5 py-4"><span class="font-headline tnum whitespace-nowrap text-title-lg text-on-surface">USD 142.00</span></td><td class="px-5 py-4"><a href="04-settlement-detail.html" class="font-mono text-mono-md text-primary hover:underline">STL-2026-87901</a></td><td class="px-5 py-4 font-body text-body-md text-on-surface">Kestrel Audio</td><td class="px-5 py-4"><span class="inline-flex items-center rounded-full px-2.5 py-0.5 font-label text-label-md whitespace-nowrap bg-success-container text-on-success-container">Released</span></td><td class="px-5 py-4 font-body text-body-md text-on-surface-variant"><span class="block text-body-sm">Released</span><span class="tnum text-on-surface">Nov 27, 2026</span></td><td class="px-5 py-4 text-right"><span class="font-body text-body-sm text-on-surface-variant">—</span></td></tr><tr class=""><td class="px-5 py-4"><span class="font-headline tnum whitespace-nowrap text-title-lg text-on-surface">KWD 12.450</span></td><td class="px-5 py-4"><a href="04-settlement-detail.html" class="font-mono text-mono-md text-primary hover:underline">STL-2026-87844</a></td><td class="px-5 py-4 font-body text-body-md text-on-surface">Gulf Roasters</td><td class="px-5 py-4"><span class="inline-flex items-center rounded-full px-2.5 py-0.5 font-label text-label-md whitespace-nowrap bg-error-container text-on-error-container">Refunded</span></td><td class="px-5 py-4 font-body text-body-md text-on-surface-variant"><span class="block text-body-sm">Refunded</span><span class="tnum text-on-surface">Nov 26, 2026</span></td><td class="px-5 py-4 text-right"><span class="font-body text-body-sm text-on-surface-variant">—</span></td></tr></tbody></table></div>
+  </main>
+</div>
+
+<div data-dialog="release" class="hidden fixed inset-0 z-50 flex items-center justify-center p-6" role="dialog" aria-modal="true" aria-labelledby="dlg-release-title">
+  <div class="absolute inset-0 bg-[#0B1C33]/45" data-close-dialog></div>
+  <div class="relative w-full max-w-[480px] rounded-lg border border-outline-variant bg-surface-container-lowest shadow-[0_24px_48px_-12px_rgba(11,28,51,0.25)]">
+    <div class="flex items-center justify-between border-b border-outline-variant px-6 py-4">
+      <h2 id="dlg-release-title" class="font-title text-title-lg text-on-surface">Confirm escrow release</h2>
+      <button type="button" data-close-dialog aria-label="Close" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span></button>
+    </div>
+    <div class="px-6 py-5">
+      <div class="grid grid-cols-2 gap-4 rounded-md bg-surface-container-low p-4">
+        <div><p class="font-label text-label-md text-on-surface-variant">Amount to release</p><div class="mt-1"><span class="font-headline tnum whitespace-nowrap text-headline-md text-on-surface">USD 20.50</span></div></div>
+        <div><p class="font-label text-label-md text-on-surface-variant">Destination</p><div class="mt-1"><span class="font-label text-title-md text-on-surface">Northwind Crafts Payable</span></div></div>
+      </div>
+      <p class="mt-4 font-body text-body-md text-on-surface-variant">Releasing this hold moves USD 20.50 into the seller's available payable balance. This action is recorded in the audit log.</p></div>
+    <div class="flex justify-end gap-3 border-t border-outline-variant px-6 py-4"><button type="button" class="inline-flex items-center justify-center gap-2 rounded font-label transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed h-10 px-4 text-label-lg border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low " data-close-dialog><span>Cancel</span></button><button type="button" class="inline-flex items-center justify-center gap-2 rounded font-label transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed h-10 px-4 text-label-lg bg-primary text-on-primary hover:brightness-110 " ><span>Confirm release (USD 20.50)</span></button></div>
+  </div>
+</div>
+
+  <script>
+  /* Mockup behaviour only: theme toggle, ?theme=dark, ?state=..., ?dialog=...
+     The React app should implement these as real state, not copy this script. */
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var root = document.documentElement;
+    try { if (params.get('theme') === 'dark' || localStorage.getItem('exactledger-theme') === 'dark') root.classList.add('dark'); } catch (e) {}
+    function syncIcon() {
+      document.querySelectorAll('[data-theme-icon]').forEach(function (i) {
+        i.textContent = root.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+      });
+    }
+    syncIcon();
+    document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var dark = root.classList.toggle('dark');
+        try { localStorage.setItem('exactledger-theme', dark ? 'dark' : 'light'); } catch (e) {}
+        syncIcon();
+      });
+    });
+    var state = params.get('state') || 'default';
+    document.querySelectorAll('[data-state]').forEach(function (el) {
+      var list = el.getAttribute('data-state').split(' ');
+      el.classList.toggle('hidden', list.indexOf(state) === -1);
+    });
+    function openDialog(name) {
+      document.querySelectorAll('[data-dialog]').forEach(function (d) {
+        d.classList.toggle('hidden', d.getAttribute('data-dialog') !== name);
+      });
+    }
+    if (params.get('dialog')) openDialog(params.get('dialog'));
+    document.querySelectorAll('[data-open-dialog]').forEach(function (b) {
+      b.addEventListener('click', function (e) { e.preventDefault(); openDialog(b.getAttribute('data-open-dialog')); });
+    });
+    document.querySelectorAll('[data-close-dialog]').forEach(function (b) {
+      b.addEventListener('click', function (e) { e.preventDefault(); openDialog(null); });
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') openDialog(null); });
+  })();
+  </script>
+</body>
+</html>

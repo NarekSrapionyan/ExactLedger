@@ -39,6 +39,7 @@ With the default ports:
 
 - Liveness: <http://localhost:8080/health/live>
 - OpenAPI: <http://localhost:8080/openapi/v1.json>
+- Swagger UI: <http://localhost:8080/swagger> (Development only).
 - Host database address: `localhost:5432`; inside Compose: `postgres:5432`.
 
 Business APIs are described in the [delivery runbook](delivery-runbook.md).

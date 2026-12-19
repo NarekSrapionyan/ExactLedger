@@ -1,0 +1,113 @@
+/* ExactLedger design tokens — generated from exactledger_design_system.md.
+   Light values on :root, dark values on .dark (toggle the class on <html>).
+   Tailwind reads these through tailwind.config.js, so components never hard-code hex. */
+:root {
+  --c-primary: #00595C;
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #D2F0F1;
+  --c-on-primary-container: #003739;
+  --c-secondary: #3A5463;
+  --c-on-secondary: #FFFFFF;
+  --c-secondary-container: #E2ECF1;
+  --c-on-secondary-container: #1E3442;
+  --c-tertiary: #7A401C;
+  --c-on-tertiary: #FFFFFF;
+  --c-tertiary-container: #FFE1D2;
+  --c-on-tertiary-container: #532201;
+  --c-success: #146C43;
+  --c-on-success: #FFFFFF;
+  --c-success-container: #D7F3E3;
+  --c-on-success-container: #0B462B;
+  --c-warning: #9A4D00;
+  --c-on-warning: #FFFFFF;
+  --c-warning-container: #FDEBD3;
+  --c-on-warning-container: #663200;
+  --c-error: #B42318;
+  --c-on-error: #FFFFFF;
+  --c-error-container: #FEE4E2;
+  --c-on-error-container: #7A160E;
+  --c-background: #FAF8F5;
+  --c-on-background: #0B1C33;
+  --c-surface: #FAF8F5;
+  --c-surface-dim: #EAE5DC;
+  --c-surface-bright: #FFFFFF;
+  --c-surface-container-lowest: #FFFFFF;
+  --c-surface-container-low: #F4F1EB;
+  --c-surface-container: #ECE8E0;
+  --c-surface-container-high: #E4DFD5;
+  --c-surface-container-highest: #DDD7CC;
+  --c-on-surface: #0B1C33;
+  --c-surface-variant: #E6E2DA;
+  --c-on-surface-variant: #435063;
+  --c-outline: #6E7B8C;
+  --c-outline-variant: #D5D0C5;
+  --c-inverse-surface: #16263D;
+  --c-inverse-on-surface: #F4F1EB;
+  --c-inverse-primary: #72CACE;
+  --sidebar-width: 248px;
+  --topbar-height: 64px;
+  --content-max: 1280px;
+  color-scheme: light;
+}
+.dark {
+  --c-primary: #72CACE;
+  --c-on-primary: #003739;
+  --c-primary-container: #0B4D50;
+  --c-on-primary-container: #BDF3F5;
+  --c-secondary: #A5C0CF;
+  --c-on-secondary: #132936;
+  --c-secondary-container: #243C4B;
+  --c-on-secondary-container: #D6E7F0;
+  --c-tertiary: #FFB68E;
+  --c-on-tertiary: #532201;
+  --c-tertiary-container: #6F3814;
+  --c-on-tertiary-container: #FFE1D2;
+  --c-success: #6CE0A6;
+  --c-on-success: #053820;
+  --c-success-container: #0E4F31;
+  --c-on-success-container: #C8F7DF;
+  --c-warning: #FBBF6E;
+  --c-on-warning: #472300;
+  --c-warning-container: #663400;
+  --c-on-warning-container: #FDEBD3;
+  --c-error: #FDA29B;
+  --c-on-error: #550B06;
+  --c-error-container: #7A160E;
+  --c-on-error-container: #FEE4E2;
+  --c-background: #081324;
+  --c-on-background: #E6EDF7;
+  --c-surface: #081324;
+  --c-surface-dim: #050D1A;
+  --c-surface-bright: #1D2C45;
+  --c-surface-container-lowest: #0C182B;
+  --c-surface-container-low: #122138;
+  --c-surface-container: #182944;
+  --c-surface-container-high: #203352;
+  --c-surface-container-highest: #293E60;
+  --c-on-surface: #E6EDF7;
+  --c-surface-variant: #24344D;
+  --c-on-surface-variant: #A8B6CC;
+  --c-outline: #7D8CA3;
+  --c-outline-variant: #2A3B57;
+  --c-inverse-surface: #E6EDF7;
+  --c-inverse-on-surface: #0B1C33;
+  --c-inverse-primary: #00595C;
+  color-scheme: dark;
+}
+
+html, body { background: var(--c-background); color: var(--c-on-background); }
+body { font-family: "Commissioner", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+/* All money, percentages, timestamps and ledger columns use tabular numerals */
+.tnum, .font-mono, td, th { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+.material-symbols-outlined {
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+  overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; user-select: none;
+}
+.icon-fill { font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
