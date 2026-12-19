@@ -8,6 +8,26 @@ namespace el.IntegrationTests;
 public sealed class ApiHostTests
 {
     [Theory]
+    [InlineData("Development", HttpStatusCode.OK)]
+    [InlineData("Production", HttpStatusCode.NotFound)]
+    public async Task Swagger_UI_is_available_only_in_development(string environment, HttpStatusCode expected)
+    {
+        await using var factory = CreateFactory(environment);
+        using var client = CreateClient(factory);
+
+        using var response = await client.GetAsync("/swagger/index.html");
+
+        Assert.Equal(expected, response.StatusCode);
+        if (expected == HttpStatusCode.OK)
+        {
+            Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
+            Assert.Contains("Swagger UI", await response.Content.ReadAsStringAsync());
+            using var assets = await client.GetAsync("/swagger/swagger-ui-bundle.js");
+            Assert.Equal(HttpStatusCode.OK, assets.StatusCode);
+        }
+    }
+
+    [Theory]
     [InlineData("Development")]
     [InlineData("Production")]
     public async Task Liveness_returns_healthy_without_a_database(string environment)

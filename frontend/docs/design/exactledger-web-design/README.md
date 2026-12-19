@@ -1,6 +1,6 @@
 # ExactLedger — web design handoff
 
-Web (desktop) version of the ExactLedger iOS design from Stitch, packaged for implementing in React with Claude Code.
+Reference designs for the ExactLedger React application, adapted from the iOS designs in Stitch. For setup and the current application, see the [Frontend guide](../../../README.md).
 
 ## What's in this folder
 
@@ -94,9 +94,9 @@ Query params preview states: `?state=…`, `?dialog=…`, `?theme=dark` (listed 
 - Nested beneficiary allocations (escrow and payable under the seller allocation) are part of the parent amount, not extra.
 - Sentence case for all headings, labels and buttons. Calm, factual copy; no exclamation marks.
 
-## Not designed yet
+## Screens beyond the original designs
 
-Build these from the same patterns (shell, table, card, badge, dialog) and keep them visually consistent:
+These screens are outside the original mockups. The application uses the same shell, table, card, badge and dialog patterns for them:
 
 - Audit history page (table of events)
 - Clearing batches list (table of batches → links to `/clearing/:batchId`)
