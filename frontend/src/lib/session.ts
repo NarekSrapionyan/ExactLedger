@@ -23,6 +23,7 @@ export type SessionEndReason = 'signed-out' | 'expired';
 const STORAGE_KEY = 'exactledger-session';
 const listeners = new Set<(reason: SessionEndReason) => void>();
 let current: Session | null = load();
+let lastEndReason: SessionEndReason | null = null;
 
 function load(): Session | null {
   try {
@@ -51,6 +52,7 @@ export function getSession(): Session | null {
 
 export function startSession(session: Session): void {
   current = session;
+  lastEndReason = null;
   try {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
   } catch {
@@ -58,10 +60,13 @@ export function startSession(session: Session): void {
   }
 }
 
-/** Ends the session and tells subscribers (the auth provider redirects to sign-in). */
+/** Ends the session and tells subscribers; the route guard then redirects to sign-in. */
 export function endSession(reason: SessionEndReason): void {
   const hadSession = current !== null;
   current = null;
+  if (hadSession) {
+    lastEndReason = reason;
+  }
   try {
     sessionStorage.removeItem(STORAGE_KEY);
   } catch {
@@ -70,6 +75,11 @@ export function endSession(reason: SessionEndReason): void {
   if (hadSession) {
     listeners.forEach((listener) => listener(reason));
   }
+}
+
+/** Why the last session of this tab ended (null before any, and again after a new sign-in). */
+export function sessionEndReason(): SessionEndReason | null {
+  return lastEndReason;
 }
 
 export function onSessionEnd(listener: (reason: SessionEndReason) => void): () => void {

@@ -63,6 +63,15 @@ export default {
         menu: '0 4px 16px var(--c-shadow-strong)',
         dialog: '0 16px 40px var(--c-shadow-strong)',
       },
+      keyframes: {
+        // Winter greeting: Santa rises from the bottom edge, then sways gently.
+        'santa-in': { from: { transform: 'translateY(110%)' }, to: { transform: 'translateY(0)' } },
+        'santa-sway': { '0%, 100%': { transform: 'rotate(-2deg)' }, '50%': { transform: 'rotate(2deg)' } },
+      },
+      animation: {
+        'santa-in': 'santa-in 700ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both',
+        'santa-sway': 'santa-sway 3.2s ease-in-out 700ms infinite',
+      },
       transitionDuration: { 'state-change': '100ms', 'surface-enter': '240ms', 'surface-exit': '160ms' },
       transitionTimingFunction: {
         'state-change': 'ease-out',

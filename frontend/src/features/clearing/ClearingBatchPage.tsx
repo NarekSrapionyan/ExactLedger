@@ -59,8 +59,8 @@ export function ClearingBatchPage() {
     }
   };
 
-  if (batch.isPending) return <Page title="Clearing batch" breadcrumbs={[{ label: 'Clearing batches', to: '/clearing' }]}><KpiSkeleton /></Page>;
-  if (batch.isError) return <Page title="Clearing batch" breadcrumbs={[{ label: 'Clearing batches', to: '/clearing' }]}><Card><ErrorState error={batch.error} onRetry={() => void batch.refetch()} /></Card></Page>;
+  if (batch.isPending) return <Page title="Clearing batch" breadcrumbs={[{ label: 'Clearing & payouts', to: '/clearing' }]}><KpiSkeleton /></Page>;
+  if (batch.isError) return <Page title="Clearing batch" breadcrumbs={[{ label: 'Clearing & payouts', to: '/clearing' }]}><Card><ErrorState error={batch.error} onRetry={() => void batch.refetch()} /></Card></Page>;
 
   const data = batch.data;
   const state = batchStateOf(data.state);

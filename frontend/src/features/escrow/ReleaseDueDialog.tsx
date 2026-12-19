@@ -5,6 +5,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { Banner } from '@/components/ui/Layout';
 import { InlineError } from '@/components/ui/States';
 import { useToast } from '@/components/ui/toastContext';
+import { plural } from '@/lib/format';
 
 /**
  * Releases every hold that is due now across the ledger (POST /v1/escrow/releases, up to 500 per
@@ -24,8 +25,8 @@ export function ReleaseDueDialog({ open, onClose }: { open: boolean; onClose: ()
     try {
       const result = await run.mutateAsync();
       await queryClient.invalidateQueries();
-      const skipped = result.skipped.length > 0 ? ` ${result.skipped.length} skipped (${[...new Set(result.skipped.map((item) => item.code))].join(', ')}).` : '';
-      notify(result.released.length > 0 ? 'success' : 'info', `${result.released.length} escrow holds released`, `Holds that were not due stay held.${skipped}`);
+      const skipped = result.skipped.length > 0 ? ` ${String(result.skipped.length)} skipped (${[...new Set(result.skipped.map((item) => item.code))].join(', ')}).` : '';
+      notify(result.released.length > 0 ? 'success' : 'info', `${plural(result.released.length, 'escrow hold')} released`, `Holds that were not due stay held.${skipped}`);
       close();
     } catch {
       // Shown inline below.

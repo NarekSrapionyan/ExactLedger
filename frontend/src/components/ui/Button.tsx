@@ -33,9 +33,13 @@ const SIZES: Record<Size, string> = {
 
 /** The design-system button. Sentence-case labels; `loading` disables it and shows a spinner. */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'primary', size = 'md', icon, loading = false, loadingText, fullWidth, className, children, disabled, type = 'button', ...rest },
+  { variant = 'primary', size = 'md', icon, loading = false, loadingText, fullWidth, className, children, disabled, type = 'button', onMouseDown, ...rest },
   ref,
 ) {
+  // A submit button keeps the focus where it is when pressed. Otherwise pressing it blurs the
+  // field being edited, that field's error message appears, the button moves down, and the
+  // release lands outside it: the click (and the submit) is lost. Submitting validates every field.
+  const keepFocus = type === 'submit';
   return (
     <button
       ref={ref}
@@ -51,6 +55,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         className,
       )}
       {...rest}
+      onMouseDown={(event) => {
+        if (keepFocus) event.preventDefault();
+        onMouseDown?.(event);
+      }}
     >
       {loading ? <Spinner size={size === 'sm' ? 14 : 16} /> : icon && <Icon name={icon} size={size === 'sm' ? 16 : 18} className="-ml-0.5" />}
       <span>{loading && loadingText ? loadingText : children}</span>

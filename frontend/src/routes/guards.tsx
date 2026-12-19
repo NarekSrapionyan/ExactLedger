@@ -6,13 +6,19 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/States';
 import { useAuth } from '@/features/auth/authContext';
 import { can, isPayeeOnly, type Permission } from '@/lib/roles';
+import { sessionEndReason } from '@/lib/session';
 
-/** Routes inside require a session; otherwise go to sign-in and come back afterwards. */
+/**
+ * Routes inside require a session; otherwise go to sign-in. After an expiry (or a first visit) the
+ * user comes back to this page, and sign-in explains the expiry; after "Sign out" they start at home.
+ */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { session } = useAuth();
   const location = useLocation();
   if (!session) {
-    return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />;
+    const reason = sessionEndReason();
+    const from = `${location.pathname}${location.search}`;
+    return <Navigate to="/login" replace state={reason === 'signed-out' ? { reason } : { from, ...(reason ? { reason } : {}) }} />;
   }
   return children;
 }
